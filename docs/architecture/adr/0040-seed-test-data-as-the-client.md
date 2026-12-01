@@ -154,8 +154,8 @@ The rules:
      encryption V2.
    - Those APIs `MUST NOT` model one axis as another, such as a new account encryption version as an
      attachment scheme.
-   - Test-only shortcuts `MUST` stay in the seeder-specific APIs and `MUST NOT` be reachable through
-     the SDK's product APIs.
+   - Test-only shortcuts, such as pre-generated keys and deprecated encapsulation, `MUST` stay in
+     the seeder-specific APIs and `MUST NOT` be reachable through the SDK's product APIs.
 
 ### Positive consequences
 
