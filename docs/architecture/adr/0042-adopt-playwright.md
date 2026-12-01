@@ -172,6 +172,28 @@ perceived as the easiest option for writing tests, and because we want a framewo
 environment over a generic layer spanning clients and mobile. The POC runs its web vault, browser
 extension and desktop suites nightly against the development environment.
 
+The rules:
+
+- New end-to-end tests for the web vault, the Chromium browser extension and desktop `MUST` be
+  written in Playwright under `e2e/` in `bitwarden/clients`.
+- Running a suite `MUST` be one command from a `bitwarden/clients` checkout, with no second
+  repository, toolchain or internal setup guide.
+- An overlapping Selenium test `MUST NOT` be retired until a Playwright test covers the same
+  behavior. `bitwarden/browser-interactions-testing` keeps its autofill tests.
+- Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
+  `data-testid` attribute to product code.
+- A test that changes account state `MUST` create its own data and `MUST NOT` rely on a shared
+  account. Shared accounts force suites to run one at a time.
+- A test `MUST` obtain its account from a shared account-creation fixture. The fixture seeds through
+  the Seeder API ([ADR-0040](./0040-seed-test-data-as-the-client.md)) where it is available and
+  registers through the UI elsewhere, so the suite can run against any server, including one with no
+  Seeder API.
+- Playwright end-to-end runs `MUST` use test accounts only and `MUST NOT` target Production. Traces,
+  videos and reports CI uploads `MUST NOT` contain credentials for a shared test account. A
+  [trace](https://playwright.dev/docs/trace-viewer) records the page's network requests and the
+  values passed to actions such as `fill()`, so a test's login puts the account's password in the
+  trace.
+
 ### Positive consequences
 
 - A client change and its end-to-end test are written, reviewed and merged in one pull request. This
@@ -190,45 +212,16 @@ extension and desktop suites nightly against the development environment.
 
 ### Plan
 
-#### Rules
-
-1. New end-to-end tests for the web vault, the Chromium browser extension and desktop `MUST` be
-   written in Playwright under `e2e/` in `bitwarden/clients`.
-2. Running a suite `MUST` be one command from a `bitwarden/clients` checkout, with no second
-   repository, toolchain or internal setup guide.
-3. The test repository keeps native mobile, CLI and API coverage, and
-   `bitwarden/browser-interactions-testing` keeps its autofill tests in its own repository. Where
-   Firefox, Edge and Safari extension coverage lives is settled in the test organization plan. An
-   overlapping Selenium test `MUST NOT` be retired until a Playwright test covers the same behavior.
-4. Tech leads `MUST` coordinate with the architecture group on a plan for how the tests are
-   organized.
-5. Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
-   `data-testid` attribute to product code.
-6. A test that changes account state `MUST` create its own data and `MUST NOT` rely on a shared
-   account. Shared accounts force suites to run one at a time; independent data removes that limit.
-7. A test `MUST` obtain its account from a shared account-creation fixture. The fixture has a Seeder
-   API implementation ([ADR-0040](./0040-seed-test-data-as-the-client.md)) where that is available,
-   and also supports account creation through the UI. This makes it possible to run the end-to-end
-   suite against arbitrary servers, even ones for which Seeder is not available.
-8. Playwright end-to-end runs `MUST` use test accounts only and `MUST NOT` target Production.
-   Traces, videos and reports CI uploads `MUST NOT` contain credentials for a shared test account. A
-   [trace](https://playwright.dev/docs/trace-viewer) records the page's network requests and the
-   values passed to actions such as `fill()`, so a test's login puts the account's password in the
-   trace.
-
-#### Steps
-
 - Tech leads and the architecture group publish a test organization plan that settles:
   - Where a team's tests live and who owns them.
   - Where Firefox, Edge and Safari extension coverage lives.
   - Naming, tags, and shared fixtures and page objects.
   - What runs on a pull request and what runs nightly, and who is told when it fails.
   - The order in which the overlapping Selenium tests retire.
-- Keep shared test-account credentials out of the traces and reports CI uploads.
-- Build the account-creation fixture with both backings, Seeder API and UI registration, and make
-  the backing a configuration choice so a suite runs unchanged against USDEV or a local stack.
+- Build the account-creation fixture, with the backing chosen by configuration so a suite runs
+  unchanged against USDEV or a local stack.
 - Give CI a Seeder API it can reach, so the seeded tests run there.
-- Move the shared-account tests onto the fixture, then lift that limit.
+- Move the shared-account tests onto the fixture, so suites no longer run one at a time.
 - Make the web suite test the pull request's own build.
 - Decide how fork pull requests get a run.
 - Add an end-to-end testing page under `docs/contributing/testing/`.

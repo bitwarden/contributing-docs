@@ -68,7 +68,7 @@ Seeder does.
 
 **Cons**
 
-- Can't create the states ADR-0040 rule 1 lists.
+- Can't create the states that ADR-0040 says no product path allows.
 - Sends mail, records events and makes billing changes as side effects the caller can't turn off.
 - Slow at volume, because every row goes through a product request.
 - The proof of concept tried it and still needed seeder-only operations.
@@ -115,6 +115,36 @@ Seeder does.
 Chosen option: **Every service provides seeding components**, because it is the only option that
 keeps ADR-0035's data ownership and can still reach the states and volumes testing needs.
 
+The rules:
+
+- Every service that owns resources `MUST` provide seeding components for them.
+  - A seeding component `MUST` be a web API that the service defines and owns. Every consumer,
+    including bulk processes such as the seeded database image build, calls it with the service
+    running.
+  - A bulk process `MUST NOT` write a service's store except through that service's seeding
+    components.
+- A seeding component:
+  - `MUST` accept Protected Data and store it as received (P01).
+  - `MAY` skip validation rules that would stop production-like data from being created.
+  - `MUST NOT` skip rules that protect zero knowledge or key integrity.
+  - `MUST` use a provider's test or sandbox environment for any mail it sends or billing call it
+    makes.
+  - `MUST NOT` be present in a production build or image. It lives in an assembly or host that
+    production deployments do not include, so no runtime check decides whether it is reachable. This
+    is how ADR-0040's internal-tooling rule applies to code inside a service.
+  - `MUST` refuse any request it cannot verify came from the Seeder.
+  - `SHOULD` follow the [Service-to-Service API Standards](../server/apis/index.md)
+    ([ADR-0036](./0036-service-to-service-api-standards.md)) for its web API, including their
+    [bulk operations](../server/apis/bulk-operations/index.md).
+- The Seeder `MUST` seed every service's independent database and `MUST` leave an organization's
+  data consistent across them after a successful run.
+  - Every reference that one service holds to another service's resource `MUST` resolve to a
+    resource in the owning service.
+- The Seeder's CLI `MUST` seed every service's database at least at parity with today's scale
+  presets, and its API `MUST` keep today's scene contract.
+- Every seeding component `MUST` be able to remove what a play created, and the Seeder `MUST` remove
+  it from every service.
+
 ### Positive consequences
 
 - Scale seeding and production-like data survive the move to services.
@@ -130,40 +160,3 @@ keeps ADR-0035's data ownership and can still reach the states and volumes testi
 - Bulk throughput across service boundaries is unproven.
 - The Seeder produces consistency across independent databases. No database enforces it across
   services.
-
-### Plan
-
-1. The Seeder `MUST` remain internal tooling, as [ADR-0040](./0040-seed-test-data-as-the-client.md)
-   rule 1 requires.
-1. Every service that owns resources `MUST` provide seeding components for them.
-   - A seeding component `MUST` be a web API that the service defines and owns. Every consumer calls
-     that API with the service running, including bulk processes such as the seeded database image
-     build.
-   - A bulk process `MUST NOT` write a service's store except through that service's seeding
-     components, as [ADR-0035](./0035-service-oriented-architecture.md) rule 2 requires.
-1. A seeding component:
-   - `MUST` accept Protected Data and store it as received (P01).
-   - `MAY` skip validation rules that would stop production-like data from being created.
-   - `MUST NOT` skip rules that protect zero knowledge or key integrity.
-   - `MUST` use a provider's test or sandbox environment for any mail it sends or billing call it
-     makes.
-   - `MUST NOT` be present in a production build or image. A seeding component lives in an assembly
-     or host that production deployments do not include, so no runtime check decides whether it is
-     reachable. This is how ADR-0040 rule 1 applies to code that lives inside a service.
-   - `MUST` refuse any request it cannot verify came from the Seeder.
-   - `SHOULD` follow the [Service-to-Service API Standards](../server/apis/index.md)
-     ([ADR-0036](./0036-service-to-service-api-standards.md)) for its web API, including their
-     [bulk operations](../server/apis/bulk-operations/index.md).
-1. The Seeder `MUST` seed every service's independent database and `MUST` leave an organization's
-   data consistent across them after a successful run, as it is in the monolith's database today.
-   - Every reference that one service holds to another service's resource `MUST` resolve to a
-     resource in the owning service.
-1. The Seeder `MUST` do its cryptography only through the seeder-specific SDK APIs that
-   [ADR-0040](./0040-seed-test-data-as-the-client.md) rule 4 defines.
-1. The Seeder `MUST` keep its library and both entry points:
-   - a CLI with presets and scale seeding across every service's database, at least at parity with
-     today's scale presets;
-   - an API with plays, scenes, queries and cleanup, keeping today's scene contract so test suites
-     change only their target.
-1. Every seeding component `MUST` be able to remove what a play created, and the Seeder `MUST`
-   remove it from every service.
