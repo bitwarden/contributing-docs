@@ -1,6 +1,6 @@
 ---
 adr: "0041"
-status: Proposed
+status: Accepted
 date: 2026-11-05
 tags: [server, server-sdk, sdk, tests]
 ---
