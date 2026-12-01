@@ -146,7 +146,8 @@ The rules:
    writing, so only Protected Data reaches a store (P01). It holds the test accounts' keys, so tests
    can sign in and read what was seeded.
 1. The Seeder `MUST` keep its library and both entry points: the CLI, with presets and deterministic
-   scale seeding, and the API, with plays, scenes, queries and cleanup.
+   scale seeding of users, groups, collections and items with density profiles, and the API, with
+   plays, scenes, queries and cleanup.
 1. The Seeder `MUST` do its cryptography only through seeder-specific SDK APIs built on
    `bitwarden-crypto`.
    - Those APIs `MUST` support every option on the three axes listed above, including account
