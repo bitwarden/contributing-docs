@@ -138,6 +138,25 @@ Chosen option: **Internal tooling that acts as the client, with its cryptography
 because only internal tooling can create the states and volumes testing needs, and the crypto guide
 requires new cryptography code to be written in the SDK.
 
+The rules:
+
+1. The Seeder `MUST` be internal tooling. It `MUST NOT` be shipped in, or reachable from, a
+   production deployment, and it `MUST` refuse to run against Production.
+1. The Seeder `MUST` act as the client. It generates keys and encrypts all Vault Data before
+   writing, so only Protected Data reaches a store (P01). It holds the test accounts' keys, so tests
+   can sign in and read what was seeded.
+1. The Seeder `MUST` keep its library and both entry points: the CLI, with presets and deterministic
+   scale seeding of users, groups, collections and items with density profiles, and the API, with
+   plays, scenes, queries and cleanup.
+1. The Seeder `MUST` do its cryptography only through seeder-specific SDK APIs built on
+   `bitwarden-crypto`.
+   - Those APIs `MUST` support every option on the three axes listed above, including account
+     encryption V2.
+   - Those APIs `MUST NOT` model one axis as another, such as a new account encryption version as an
+     attachment scheme.
+   - Test-only shortcuts, such as pre-generated keys and deprecated encapsulation, `MUST` stay in
+     the seeder-specific APIs and `MUST NOT` be reachable through the SDK's product APIs.
+
 ### Positive consequences
 
 - The Seeder and the clients share one cryptography implementation.
@@ -154,35 +173,6 @@ requires new cryptography code to be written in the SDK.
 
 ### Plan
 
-#### Rules
-
-1. The Seeder `MUST` be internal tooling. It `MUST NOT` be shipped in, or reachable from, a
-   production deployment, and it `MUST` refuse to run against Production. Internal tooling is
-   required because no product path can do the work:
-   - create states the product doesn't allow, such as a member at any status without the invitation
-     flow, a legacy attachment scheme, low KDF iterations, a verified domain without DNS, or a
-     broken key for a negative test;
-   - create them at volumes no product path produces in reasonable time;
-   - create them without side effects such as mail, events or billing changes;
-   - hold the test accounts' keys, so tests can sign in and read what was seeded.
-1. The Seeder `MUST` act as the client. It generates keys and encrypts all Vault Data before
-   writing, and only Protected Data reaches a store (P01).
-1. The Seeder `MUST` keep its library and both entry points: the CLI with presets and scale seeding,
-   and the API with plays, scenes, queries and cleanup.
-1. The Seeder's cryptography `MUST` move from `util/RustSdk` into the SDK.
-   - After the move, the Seeder `MUST` call only seeder-specific SDK APIs built on
-     `bitwarden-crypto`.
-   - Those APIs `MUST` support attachment schemes v0, v1 and v2, account encryption V1 and V2, and
-     both user-key and cipher-key item encryption.
-   - The three axes `MUST` stay separate: a new account encryption version `MUST NOT` be modeled as
-     an attachment scheme, or the reverse.
-   - Test-only shortcuts, such as pre-generated keys and deprecated encapsulation, `MUST` stay in
-     the seeder-specific APIs and `MUST NOT` be reachable through the SDK's product APIs.
-1. Scale seeding of users, groups, collections and items, with density profiles and deterministic
-   output, `MUST` remain supported.
-
-#### Steps
-
-- Move the Seeder's cryptography into the SDK, alongside its existing cryptography code.
-- The Seeder adopts the seeder-specific SDK APIs, removes `util/RustSdk`, and adds account
+- Move the Seeder's cryptography from `util/RustSdk` into the SDK.
+- Switch the Seeder to the seeder-specific SDK APIs, remove `util/RustSdk`, and add account
   encryption V2.
