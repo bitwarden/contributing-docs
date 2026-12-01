@@ -174,25 +174,25 @@ extension and desktop suites nightly against the development environment.
 
 The rules:
 
-- New end-to-end tests for the web vault, the Chromium browser extension and desktop `MUST` be
-  written in Playwright under `e2e/` in `bitwarden/clients`.
-- Running a suite `MUST` be one command from a `bitwarden/clients` checkout, with no second
-  repository, toolchain or internal setup guide.
-- An overlapping Selenium test `MUST NOT` be retired until a Playwright test covers the same
-  behavior. `bitwarden/browser-interactions-testing` keeps its autofill tests.
-- Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
-  `data-testid` attribute to product code.
-- A test that changes account state `MUST` create its own data and `MUST NOT` rely on a shared
-  account. Shared accounts force suites to run one at a time.
-- A test `MUST` obtain its account from a shared account-creation fixture. The fixture seeds through
-  the Seeder API ([ADR-0040](./0040-seed-test-data-as-the-client.md)) where it is available and
-  registers through the UI elsewhere, so the suite can run against any server, including one with no
-  Seeder API.
-- Playwright end-to-end runs `MUST` use test accounts only and `MUST NOT` target Production. Traces,
-  videos and reports CI uploads `MUST NOT` contain credentials for a shared test account. A
-  [trace](https://playwright.dev/docs/trace-viewer) records the page's network requests and the
-  values passed to actions such as `fill()`, so a test's login puts the account's password in the
-  trace.
+1. New end-to-end tests for the web vault, the Chromium browser extension and desktop `MUST` be
+   written in Playwright under `e2e/` in `bitwarden/clients`.
+1. Running a suite `MUST` be one command from a `bitwarden/clients` checkout, with no second
+   repository, toolchain or internal setup guide.
+1. An overlapping Selenium test `MUST NOT` be retired until a Playwright test covers the same
+   behavior. `bitwarden/browser-interactions-testing` keeps its autofill tests.
+1. Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
+   `data-testid` attribute to product code.
+1. A test that changes account state `MUST` create its own data and `MUST NOT` rely on a shared
+   account. Shared accounts force suites to run one at a time.
+1. A test `MUST` obtain its account from a shared account-creation fixture. The fixture seeds
+   through the Seeder API ([ADR-0040](./0040-seed-test-data-as-the-client.md)) where it is available
+   and registers through the UI elsewhere, so the suite can run against any server, including one
+   with no Seeder API.
+1. Playwright end-to-end runs `MUST` use test accounts only and `MUST NOT` target Production.
+   Traces, videos and reports CI uploads `MUST NOT` contain credentials for a shared test account. A
+   [trace](https://playwright.dev/docs/trace-viewer) records the page's network requests and the
+   values passed to actions such as `fill()`, so a test's login puts the account's password in the
+   trace.
 
 ### Positive consequences
 

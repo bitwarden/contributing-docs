@@ -140,21 +140,21 @@ requires new cryptography code to be written in the SDK.
 
 The rules:
 
-- The Seeder `MUST` be internal tooling. It `MUST NOT` be shipped in, or reachable from, a
-  production deployment, and it `MUST` refuse to run against Production.
-- The Seeder `MUST` act as the client. It generates keys and encrypts all Vault Data before writing,
-  so only Protected Data reaches a store (P01). It holds the test accounts' keys, so tests can sign
-  in and read what was seeded.
-- The Seeder `MUST` keep its library and both entry points: the CLI, with presets and deterministic
-  scale seeding, and the API, with plays, scenes, queries and cleanup.
-- The Seeder `MUST` do its cryptography only through seeder-specific SDK APIs built on
-  `bitwarden-crypto`.
-  - Those APIs `MUST` support every option on the three axes listed above, including account
-    encryption V2.
-  - Those APIs `MUST NOT` model one axis as another, such as a new account encryption version as an
-    attachment scheme.
-  - Test-only shortcuts `MUST` stay in the seeder-specific APIs and `MUST NOT` be reachable through
-    the SDK's product APIs.
+1. The Seeder `MUST` be internal tooling. It `MUST NOT` be shipped in, or reachable from, a
+   production deployment, and it `MUST` refuse to run against Production.
+1. The Seeder `MUST` act as the client. It generates keys and encrypts all Vault Data before
+   writing, so only Protected Data reaches a store (P01). It holds the test accounts' keys, so tests
+   can sign in and read what was seeded.
+1. The Seeder `MUST` keep its library and both entry points: the CLI, with presets and deterministic
+   scale seeding, and the API, with plays, scenes, queries and cleanup.
+1. The Seeder `MUST` do its cryptography only through seeder-specific SDK APIs built on
+   `bitwarden-crypto`.
+   - Those APIs `MUST` support every option on the three axes listed above, including account
+     encryption V2.
+   - Those APIs `MUST NOT` model one axis as another, such as a new account encryption version as an
+     attachment scheme.
+   - Test-only shortcuts `MUST` stay in the seeder-specific APIs and `MUST NOT` be reachable through
+     the SDK's product APIs.
 
 ### Positive consequences
 
