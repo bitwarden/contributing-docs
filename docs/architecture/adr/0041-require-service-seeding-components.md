@@ -131,7 +131,7 @@ The rules:
      makes.
    - `MUST NOT` be present in a production build or image. It lives in an assembly or host that
      production deployments do not include, so no runtime check decides whether it is reachable.
-     This is how ADR-0040's internal-tooling rule applies to code inside a service.
+     This is how ADR-0040 rule 1 applies to code inside a service.
    - `MUST` refuse any request it cannot verify came from the Seeder.
    - `SHOULD` follow the [Service-to-Service API Standards](../server/apis/index.md)
      ([ADR-0036](./0036-service-to-service-api-standards.md)) for its web API, including their
