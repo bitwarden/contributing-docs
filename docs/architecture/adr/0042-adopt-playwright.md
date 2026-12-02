@@ -135,7 +135,10 @@ triggers, including shared unlock, biometrics, passkeys and the SSH agent.
 - A failing test keeps a trace, a screenshot and a video. The trace holds a screenshot of each
   command and a screencast of the session
   ([DevTools service](https://webdriver.io/docs/wdio-devtools-service)), and the
-  [Video Reporter](https://webdriver.io/docs/video-reporter) also records a video.
+  [Video Reporter](https://webdriver.io/docs/video-reporter) also records a video. Trace reports are
+  currently limited for Electron. The DevTools service collects console and network data from
+  WebDriver BiDi events, and `@wdio/electron-service` turns BiDi off, with no option to turn it on
+  ([Electron](https://webdriver.io/docs/desktop-testing/electron)).
 - One test can drive several clients ([Multiremote](https://webdriver.io/docs/multiremote)). The
   port's shared suite drives the extension and desktop in one test.
 - Complex test behaviors are easy to set up: biometrics, shared unlock and passkeys all have working
