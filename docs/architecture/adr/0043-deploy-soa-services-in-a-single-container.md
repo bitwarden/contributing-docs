@@ -13,7 +13,8 @@ tags: [server, server-sdk]
 
 A single-container deployment runs Bitwarden from one container image and needs nothing from the
 operator except a database. Bitwarden Lite is today's single-container deployment: one image,
-`ghcr.io/bitwarden/lite`, built for amd64, arm64 and arm/v7.
+`ghcr.io/bitwarden/lite`, built for amd64, arm64 and arm/v7. The standard self-hosted install, which
+runs each service in its own container, is out of scope.
 
 ### How the single-container deployment works today
 
@@ -58,19 +59,22 @@ This ADR decides three things for that end state:
 
 ### Decision 1: hosting the services
 
-- **One process:** compose every service's Minimal API endpoints into a single host process.
+- **One process:** build one host from the services' libraries. Each library registers its own
+  services, settings and authorization and maps its endpoints on its own route group, as Api already
+  hosts its libraries. SSO, which configures its own IdentityServer, runs as a second host in the
+  same process.
 - **Multiple processes:** run each service as its own process, the same binary as cloud, as the
   single-container deployment does today.
 
-|                                                            | One Process                          | Multiple Processes            |
-| ---------------------------------------------------------- | ------------------------------------ | ----------------------------- |
-| Same binary and `Program.cs` as cloud                      | ❌ a host unique to this deployment  | ✅                            |
-| Each service's DI, options, auth and middleware as written | ❌ merged into one DI container      | ✅                            |
-| Cross-service calls traverse the callee's full pipeline    | ⚠️ only if loopback HTTP is kept     | ✅                            |
-| Fault and dependency isolation between services            | ❌ one process, one dependency graph | ✅                            |
-| Services switched on and off individually                  | ⚠️ needs new composition logic       | ✅                            |
-| Adding a service is additive                               | ⚠️ edits the composite host          | ✅ one more program and route |
-| Memory                                                     | ✅ one runtime                       | ⚠️ one runtime per service    |
+|                                                            | One Process                                                       | Multiple Processes         |
+| ---------------------------------------------------------- | ----------------------------------------------------------------- | -------------------------- |
+| Same binary and `Program.cs` as cloud                      | ⚠️ a host unique to this deployment; the service code is the same | ✅                         |
+| Each service's DI, options, auth and middleware as written | ⚠️ one DI container; a CI test catches clashes                    | ✅                         |
+| Cross-service calls traverse the callee's full pipeline    | ⚠️ only if loopback HTTP is kept                                  | ✅                         |
+| Fault and dependency isolation between services            | ❌ one process, one dependency graph                              | ✅                         |
+| Services switched on and off individually                  | ✅ a condition around each service                                | ✅                         |
+| Adding a service is additive                               | ✅ one registration and route group                               | ✅ one program and route   |
+| Memory                                                     | ✅ one runtime                                                    | ⚠️ one runtime per service |
 
 ### Decision 2: the network cache
 
@@ -121,13 +125,14 @@ delivery limits).
 
 ### Decision 1: hosting the services
 
-Chosen option: **Multiple processes**, because it is the only option with one code path: each
-service runs the same binary, startup and service-to-service calls as in cloud.
+Chosen option: **Multiple processes**, because each service runs the same binary, startup and
+service-to-service calls as in cloud, and no service shares a failure domain or dependencies with
+another.
 
-One process would be a startup path that exists only in this deployment, merging every service's DI
-registrations, authentication and middleware into one `WebApplication`, and it would put Bitwarden's
-SOA, which already tracks over 1,100 APIs, in one failure domain. The memory it would save does not
-pay for that. A service with no function on a self-hosted install, such as Billing, is not shipped.
+One process would add a host that exists only in this deployment, with every service's registrations
+in one DI container, and it would put Bitwarden's SOA, which already tracks over 1,100 APIs, in one
+process, one failure domain and one dependency graph. The memory it would save does not pay for
+that. A service with no function on a self-hosted install, such as Billing, is not shipped.
 
 ### Decision 2: the network cache
 
@@ -137,9 +142,13 @@ reader.
 
 A database table is a worse Redis: it needs a schema for each of four database providers and puts
 cache traffic on the database the cache exists to protect. No cache leaves cloud's caching code
-untested in this deployment. An in-memory cache is incorrect: the owning service can clear only its
-own process's copy, so every other process keeps serving stale data, including stale authorization
-data.
+untested in this deployment. An in-memory cache is incorrect because each service runs in its own
+process: the owning service can clear only its own process's copy, so every other process keeps
+serving stale data, including stale authorization data.
+
+Redis holds only cache data. State a service must keep, such as one-time codes and sign-in sessions,
+lives in that service's own database, so Redis keeps nothing on disk and losing it costs only cache
+misses.
 
 ### Decision 3: messaging
 
@@ -155,8 +164,8 @@ LavinMQ's.
 ### Positive consequences
 
 - <u>One</u> code path for hosting and caching in every deployment, and no messaging transport that
-  exists only for this deployment. **Apart from its broker, a service tested in cloud is tested for
-  the single-container deployment.**
+  exists only for this deployment. **Apart from its broker, the single-container deployment runs the
+  code cloud runs, so what is left to test is its packaging.**
 - No implementation exists only for the single-container deployment.
 - The single-container deployment still needs nothing from the operator but a database.
 - Adding a service to the single-container deployment stays additive.
@@ -186,6 +195,19 @@ image is unchanged until then.
 - **The image:** in `bitwarden/self-host`'s `bitwarden-lite/`, run each SOA service that applies to
   a self-hosted install as a supervised program behind nginx, as today, and add Redis and LavinMQ as
   supervised programs that the services reach on localhost.
+- **Recovery and health:** a service that cannot start brings the container down, so the container's
+  restart policy restarts it. The container's health check covers every enabled service, not nginx
+  alone.
+- **Storage and access:** keep LavinMQ's data directory on the persistent volume, so messages not
+  yet consumed survive the container being recreated. Backups cover the database only. Redis holds
+  only cache data and keeps nothing on disk. Bind Redis and LavinMQ to localhost, give LavinMQ its
+  own credentials in place of `guest`/`guest`, and never route LavinMQ's management interface
+  through nginx.
+- **End-to-end tests:** run the end-to-end tests against the single-container image, covering its
+  packaging, Redis and LavinMQ.
+- **ADR 0035:** once this ADR is accepted, amend ADR 0035's Plan item on a broker-free event
+  transport, so it no longer implies the single-container deployment ships no broker. The
+  transactional outbox part of that item is unchanged.
 - **arm/v7:** decide with the self-host team whether the single-container deployment keeps 32-bit
   ARM. If it does, build LavinMQ for arm/v7 or run RabbitMQ on that architecture.
 - **Hardware requirements:** restate the minimum requirements once the SOA's service count is
