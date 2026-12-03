@@ -218,8 +218,9 @@ The rules:
    with no Seeder API.
 1. Playwright end-to-end runs `MUST` use test accounts only and `MUST NOT` target Production.
    Traces, videos and reports CI uploads `MUST NOT` contain credentials for a shared test account. A
-   [trace](https://playwright.dev/docs/trace-viewer) records the page's network requests and a DOM
-   snapshot of each action, so it can carry a test account's credentials.
+   [trace](https://playwright.dev/docs/trace-viewer) records the page's network requests, a DOM
+   snapshot of each action and the values passed to actions such as `fill()`, so a test's login puts
+   the account's password in the trace.
 
 ### Positive consequences
 
