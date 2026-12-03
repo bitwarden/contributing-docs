@@ -134,11 +134,7 @@ triggers, including shared unlock, biometrics, passkeys and the SSH agent.
 - A failing test can keep a trace, a screenshot and a video. The trace holds a screenshot of each
   command and a screencast of the session
   ([DevTools service](https://webdriver.io/docs/wdio-devtools-service)), and the
-  [Video Reporter](https://webdriver.io/docs/video-reporter) also records a video. The port does not
-  include trace reports. The DevTools service is one more package to keep at a matching version, and
-  trace reports are limited for Electron: the service collects console and network data from
-  WebDriver BiDi events, and `@wdio/electron-service` turns BiDi off, with no option to turn it on
-  ([Electron](https://webdriver.io/docs/desktop-testing/electron)).
+  [Video Reporter](https://webdriver.io/docs/video-reporter) also records a video.
 - One test can drive several clients ([Multiremote](https://webdriver.io/docs/multiremote)). The
   port's shared suite drives the extension and desktop in one test.
 - Complex test behaviors are easy to set up: biometrics, shared unlock and passkeys all have working
@@ -163,6 +159,10 @@ triggers, including shared unlock, biometrics, passkeys and the SSH agent.
   versioned on its own, and they have to be kept at versions that work together. In the port,
   `@wdio/electron-service` requires exact versions of WebdriverIO itself, so every other WebdriverIO
   package has to be pinned to match it and can only be upgraded when it releases.
+- The port does not include trace reports. The DevTools service is one more package to keep at a
+  matching version, and trace reports are limited for Electron: the service collects console and
+  network data from WebDriver BiDi events, and `@wdio/electron-service` turns BiDi off, with no
+  option to turn it on ([Electron](https://webdriver.io/docs/desktop-testing/electron)).
 
 ### Adopt Playwright in `bitwarden/clients`
 
