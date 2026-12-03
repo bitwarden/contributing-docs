@@ -104,7 +104,7 @@ rule.
 **Cons**
 
 - Every cost listed in the context: a second repository and language, no run on a client pull
-  request and regressions found after merge.
+  request, regressions found after merge, and a "no batteries included" stack.
 - No one outside QA runs the tests while writing a change.
 
 ### Move the Selenium WebDriver suites into `bitwarden/clients`
@@ -119,8 +119,7 @@ rule.
 
 - A C# and .NET toolchain in a TypeScript repository. The one command from a clients checkout now
   installs .NET, and every client engineer writes tests in a language they do not otherwise use.
-- Keeps every Selenium WebDriver cost listed in the context: hand-written waits and nightly triage
-  tooling.
+- Keeps the "no batteries included" Selenium WebDriver stack described in the context.
 
 ### Adopt WebdriverIO in `bitwarden/clients`
 
@@ -188,7 +187,7 @@ triggers, including shared unlock, biometrics, passkeys and the SSH agent.
   ([Electron](https://playwright.dev/docs/api/class-electron)).
 - "Playwright doesn't work with the branded version of Safari since it relies on patches"
   ([Browsers](https://playwright.dev/docs/browsers)). Its Firefox and WebKit are patched builds, not
-  builds published by the vendors
+  builds published by the vendors.
 - Extension tests run in Chromium only
   ([Chrome extensions](https://playwright.dev/docs/chrome-extensions)), so Firefox and Safari
   extension coverage needs another framework.
