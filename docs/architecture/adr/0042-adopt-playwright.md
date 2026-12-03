@@ -131,11 +131,12 @@ triggers, including shared unlock, biometrics, passkeys and the SSH agent.
 - Same repository and language as the clients, and the suites can run on the pull request.
 - "WebdriverIO will automatically wait for the element to be visible and interactable, no manual
   waits are needed when using the commands" ([Auto-waiting](https://webdriver.io/docs/autowait)).
-- A failing test keeps a trace, a screenshot and a video. The trace holds a screenshot of each
+- A failing test can keep a trace, a screenshot and a video. The trace holds a screenshot of each
   command and a screencast of the session
   ([DevTools service](https://webdriver.io/docs/wdio-devtools-service)), and the
-  [Video Reporter](https://webdriver.io/docs/video-reporter) also records a video. Trace reports are
-  currently limited for Electron. The DevTools service collects console and network data from
+  [Video Reporter](https://webdriver.io/docs/video-reporter) also records a video. The port does not
+  include trace reports. The DevTools service is one more package to keep at a matching version, and
+  trace reports are limited for Electron: the service collects console and network data from
   WebDriver BiDi events, and `@wdio/electron-service` turns BiDi off, with no option to turn it on
   ([Electron](https://webdriver.io/docs/desktop-testing/electron)).
 - One test can drive several clients ([Multiremote](https://webdriver.io/docs/multiremote)). The
