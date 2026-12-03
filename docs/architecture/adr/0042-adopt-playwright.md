@@ -123,8 +123,10 @@ rule.
 
 ### Adopt WebdriverIO in `bitwarden/clients`
 
-A port of the POC to WebdriverIO runs the same 36 tests in the same four suites, under the same CI
-triggers, including shared unlock, biometrics, passkeys and the SSH agent.
+A port of the POC to WebdriverIO
+([bitwarden/clients#25234](https://github.com/bitwarden/clients/pull/25234)) runs the same 36 tests
+in the same four suites, under the same CI triggers, including shared unlock, biometrics, passkeys
+and the SSH agent.
 
 **Pros**
 
