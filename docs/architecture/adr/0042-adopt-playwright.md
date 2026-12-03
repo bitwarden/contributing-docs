@@ -49,9 +49,6 @@ The Selenium WebDriver stack carries its own costs, independent of where the tes
   with one, as the test repository does with NUnit. It comes with "no batteries included": waiting
   and capturing a failure are code the authors write and maintain, in exchange for more flexibility
   and control.
-- Nightly failures have their own tooling. A triage tool derives a failure-rate threshold for each
-  suite from 30 days of nightly runs, and opens a manual review run for the failing cases when a run
-  stays under it.
 
 A proof of concept (POC) in `bitwarden/clients` tried Playwright instead. The POC has around 40
 tests in web, browser extension and desktop suites, and a shared suite where one test drives two
