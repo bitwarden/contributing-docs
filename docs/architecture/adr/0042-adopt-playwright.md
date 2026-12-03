@@ -158,6 +158,11 @@ triggers, including shared unlock, biometrics, passkeys and the SSH agent.
 
 - Safari web extensions stay untested until WebKit supports WebDriver BiDi, and Playwright has no
   Safari path either, so that gap stays open under every option.
+- Version management takes more work. WebdriverIO ships as many packages: the core library, the test
+  runner, a framework adapter, reporters, services and a separate assertion library. Each is
+  versioned on its own, and they have to be kept at versions that work together. In the port,
+  `@wdio/electron-service` requires exact versions of WebdriverIO itself, so every other WebdriverIO
+  package has to be pinned to match it and can only be upgraded when it releases.
 
 ### Adopt Playwright in `bitwarden/clients`
 
@@ -174,6 +179,8 @@ triggers, including shared unlock, biometrics, passkeys and the SSH agent.
 - In a survey of tech leads, nearly all developers surveyed preferred Playwright.
 - Runs the web vault on Chromium, Firefox and WebKit
   ([Browsers](https://playwright.dev/docs/browsers)).
+- Ships its runner, assertions, reporters and tracing in one package, `@playwright/test`, so an
+  upgrade is one version change.
 
 **Cons**
 
