@@ -39,6 +39,7 @@ inet
 ingestibility
 initialisms
 IntelliJ
+interactable
 Iterm
 Jetpack
 jslib
@@ -59,6 +60,7 @@ minio
 mortems
 msix
 MSVC
+Multiremote
 MVVM
 NGRX
 Napi
