@@ -158,7 +158,7 @@ and the SSH agent.
   `@wdio/electron-service` requires exact versions of WebdriverIO itself, so every other WebdriverIO
   package has to be pinned to match it and can only be upgraded when it releases.
 - The port does not include trace reports. The DevTools service is one more package to keep at a
-  matching version.
+  matching version, and trace reports seem limited for Electron at time of writing.
 
 ### Adopt Playwright in `bitwarden/clients`
 
