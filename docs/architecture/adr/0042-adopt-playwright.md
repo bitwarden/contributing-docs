@@ -45,10 +45,9 @@ Keeping the tests in a separate repository has the following costs:
 
 The Selenium WebDriver stack carries its own costs, independent of where the tests live:
 
-- Selenium WebDriver is a browser automation library, not a test framework, so it has to be combined
-  with one, as the test repository does with NUnit. It comes with "no batteries included": waiting
-  and capturing a failure are code the authors write and maintain, in exchange for more flexibility
-  and control.
+- Selenium WebDriver is a browser automation library, not a test framework, so the test repository
+  pairs it with NUnit. Waiting for elements and capturing a failure are code the test authors write
+  and maintain, in exchange for more flexibility and control.
 
 A proof of concept (POC) in `bitwarden/clients` tried Playwright instead. The POC has around 40
 tests in web, browser extension and desktop suites, and a shared suite where one test drives two
@@ -101,7 +100,7 @@ rule.
 **Cons**
 
 - Every cost listed in the context: a second repository and language, no run on a client pull
-  request, regressions found after merge, and a "no batteries included" stack.
+  request, regressions found after merge, and waits and failure capture written by hand.
 - No one outside QA runs the tests while writing a change.
 
 ### Move the Selenium WebDriver suites into `bitwarden/clients`
@@ -116,7 +115,7 @@ rule.
 
 - A C# and .NET toolchain in a TypeScript repository. The one command from a clients checkout now
   installs .NET, and every client engineer writes tests in a language they do not otherwise use.
-- Keeps the "no batteries included" Selenium WebDriver stack described in the context.
+- Keeps the hand-written waits and failure capture described in the context.
 
 ### Adopt WebdriverIO in `bitwarden/clients`
 
@@ -159,9 +158,7 @@ and the SSH agent.
   `@wdio/electron-service` requires exact versions of WebdriverIO itself, so every other WebdriverIO
   package has to be pinned to match it and can only be upgraded when it releases.
 - The port does not include trace reports. The DevTools service is one more package to keep at a
-  matching version, and trace reports are limited for Electron: the service collects console and
-  network data from WebDriver BiDi events, and `@wdio/electron-service` turns BiDi off, with no
-  option to turn it on ([Electron](https://webdriver.io/docs/desktop-testing/electron)).
+  matching version.
 
 ### Adopt Playwright in `bitwarden/clients`
 
@@ -206,8 +203,10 @@ The rules:
    written in Playwright under `e2e/` in `bitwarden/clients`.
 1. Running a suite `MUST` be one command from a `bitwarden/clients` checkout, with no second
    repository, toolchain or internal setup guide.
-1. An overlapping Selenium WebDriver test `MUST NOT` be retired until a Playwright test covers the
-   same behavior. `bitwarden/browser-interactions-testing` keeps its autofill tests.
+1. A Selenium WebDriver test `MUST NOT` be retired until an automated end-to-end test covers the
+   same behavior. The engineering teams that own the functionality will determine the appropriate
+   location for the replacement end-to-end behavior test. `bitwarden/browser-interactions-testing`
+   keeps its autofill tests.
 1. Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
    `data-testid` attribute to product code.
 1. A test that changes account state `MUST` create its own data and `MUST NOT` rely on a shared
