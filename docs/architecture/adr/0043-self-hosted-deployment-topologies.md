@@ -48,20 +48,24 @@ customers.
   and Kubernetes is left to customers.
 - **Shared builds, an artifact per topology:** each service is built once, and each topology
   packages those builds with its own installer and its own version pins.
+- **Continuous per-service releases:** each service publishes new versions continuously, with
+  semantic versions, and declares which versions of the other services it was tested with; the
+  installer resolves a set from those declarations, and nothing is released as a whole.
 - **Shared builds, a release manifest and one installer:** each service is built once; each release
   publishes one signed manifest of the services and versions tested together; one installer turns
   the manifest and the customer's choices into what the chosen topology runs.
 
-|                                                    | Status quo                 | One topology for every customer         | Shared builds, an artifact per topology | Shared builds, a release manifest and one installer |
-| -------------------------------------------------- | -------------------------- | --------------------------------------- | --------------------------------------- | --------------------------------------------------- |
-| A service is built once for every topology         | ❌                         | ✅                                      | ✅                                      | ✅                                                  |
-| Customers choose a topology                        | ✅                         | ❌                                      | ✅                                      | ✅                                                  |
-| Customers choose products                          | ❌                         | ⚠️ by editing the artifact              | ⚠️ once per artifact                    | ✅                                                  |
-| Customers choose a database and broker             | ⚠️ differs by artifact     | ✅                                      | ⚠️ differs by artifact                  | ✅                                                  |
-| The installed set is named and was tested together | ⚠️ per artifact            | ⚠️ one artifact's pins                  | ⚠️ per artifact                         | ✅ a signed release                                 |
-| One set of install questions                       | ❌                         | ✅                                      | ❌                                      | ✅                                                  |
-| A small install's memory                           | ⚠️ one runtime per service | ❌ one runtime per service              | ✅ one runtime                          | ✅ one runtime                                      |
-| New things to build                                | ✅ none                    | ⚠️ moving Lite and Kubernetes customers | ⚠️ shared builds                        | ❌ shared builds, the manifest and the installer    |
+|                                                    | Status quo                 | One topology for every customer         | Shared builds, an artifact per topology | Continuous per-service releases | Shared builds, a release manifest and one installer |
+| -------------------------------------------------- | -------------------------- | --------------------------------------- | --------------------------------------- | ------------------------------- | --------------------------------------------------- |
+| A service is built once for every topology         | ❌                         | ✅                                      | ✅                                      | ✅                              | ✅                                                  |
+| Services release independently                     | ❌                         | ❌                                      | ❌                                      | ✅                              | ✅ releases record their versions                   |
+| Customers choose a topology                        | ✅                         | ❌                                      | ✅                                      | ✅                              | ✅                                                  |
+| Customers choose products                          | ❌                         | ⚠️ by editing the artifact              | ⚠️ once per artifact                    | ✅                              | ✅                                                  |
+| Customers choose a database and broker             | ⚠️ differs by artifact     | ✅                                      | ⚠️ differs by artifact                  | ✅                              | ✅                                                  |
+| The installed set is named and was tested together | ⚠️ per artifact            | ⚠️ one artifact's pins                  | ⚠️ per artifact                         | ❌ each install a different set | ✅ a signed release                                 |
+| One set of install questions                       | ❌                         | ✅                                      | ❌                                      | ✅                              | ✅                                                  |
+| A small install's memory                           | ⚠️ one runtime per service | ❌ one runtime per service              | ✅ one runtime                          | ✅ one runtime                  | ✅ one runtime                                      |
+| New things to build                                | ✅ none                    | ⚠️ moving Lite and Kubernetes customers | ⚠️ shared builds                        | ❌ shared builds, a resolver    | ❌ shared builds, the manifest and the installer    |
 
 ## Decision outcome
 
@@ -92,13 +96,18 @@ The rules:
    of one host. Messages go between services in process, each kept in the sending service's outbox
    until every receiver has handled it, so no broker is shipped. The network cache is one in-process
    store every service shares, so an owning service's invalidation reaches every reader.
-4. **A release manifest in the registry.** Each release publishes one signed manifest as an OCI
-   artifact in `ghcr.io/bitwarden`, beside the images it names, so a customer who mirrors the
-   registry mirrors the manifest with them. It names every product, the services each needs, each
-   service's version and image digest, the Helm chart's version, the databases, brokers and caches
-   the release supports, and the topologies it supports. A release is
-   [ADR 0035](./0035-service-oriented-architecture.md)'s "latest version of everything", recorded
-   and tested.
+4. **Named, tested releases.** Services publish new versions to `ghcr.io/bitwarden` continuously,
+   with semantic versions. Bitwarden periodically names a release: one set of every service, at one
+   version each, that passed the end-to-end tests together. Self-hosted customers are supported on
+   released sets only.
+   - **A release manifest:** each release publishes one signed manifest as an OCI artifact in
+     `ghcr.io/bitwarden`, beside the images it names, so a customer who mirrors the registry mirrors
+     the manifest with them. It names every product, the services each needs, each service's version
+     and image digest, the Helm chart's version, the databases, brokers and caches the release
+     supports, and the topologies it supports.
+   - **A patch release:** a fix to a released set is a new release, with its own manifest, that
+     changes only patch versions of services and passes the same tests.
+   - **Releases never change:** a published manifest is never edited or replaced.
 5. **One installer.** The installer is an image in `ghcr.io/bitwarden`, which an administrator runs
    with Docker. It reads a release manifest and the administrator's choices of products, topology
    and backing services, works out the services those products need, and refuses a combination the
@@ -250,8 +259,12 @@ flowchart LR
 - **Backing services:** decide in an ADR which databases, brokers and caches each topology supports,
   bundled and customer-supplied, and which combinations are tested end to end every release and
   which are built and smoke-tested only.
-- **Releases:** decide in an ADR the release manifest's format, how it is signed, and the version
-  skew a service supports with the others in a release during an upgrade.
+- **Releases:** decide in an ADR the release manifest's format, how it is signed, how often a
+  release is named, which releases receive patch releases and for how long, and the version skew a
+  service supports with the others in a release during an upgrade.
+- **ADR 0035:** amend its Versioning consequence so it no longer says self-hosted customers take the
+  latest version of every service. The latest of every service is what cloud runs; self-hosted
+  customers are supported on named releases.
 - **The installer:** decide in an ADR the installer, which replaces `bitwarden.sh`, Bitwarden Lite's
   Compose file and the Helm chart's own settings, and how a customer moves from today's artifacts to
   it.
