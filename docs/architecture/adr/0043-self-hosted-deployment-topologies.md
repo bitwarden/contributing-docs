@@ -93,8 +93,8 @@ The rules:
    until every receiver has handled it, so no broker is shipped. The network cache is one in-process
    store every service shares, so an owning service's invalidation reaches every reader.
 4. **A release manifest.** Each release publishes one signed manifest naming every product, the
-   services each needs, each service's version and image digest, the databases, brokers and caches
-   it supports, and the topologies it supports. A release is
+   services each needs, each service's version and image digest, the Helm chart's version, the
+   databases, brokers and caches it supports, and the topologies it supports. A release is
    [ADR 0035](./0035-service-oriented-architecture.md)'s "latest version of everything", recorded
    and tested.
 5. **One installer.** One installer reads a release manifest and the customer's choices of products,
