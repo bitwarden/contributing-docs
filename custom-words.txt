@@ -39,6 +39,7 @@ inet
 ingestibility
 initialisms
 IntelliJ
+interactable
 Iterm
 Jetpack
 jslib
@@ -59,6 +60,7 @@ minio
 mortems
 msix
 MSVC
+Multiremote
 MVVM
 NGRX
 Napi
@@ -119,6 +121,7 @@ udeps
 UDID
 ungated
 unsynchronized
+USDEV
 WCAG
 weweave
 worktree
