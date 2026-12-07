@@ -36,104 +36,173 @@ Bitwarden is moving to a [service-oriented architecture](./0035-service-oriented
 - **Get a working set:** know that the services they install, at the versions they install, work
   together.
 
-This ADR decides how Bitwarden supports that spectrum: how topologies relate to the services, which
-topologies are supported, what a customer installs, and how they install it.
+This ADR decides how Bitwarden packages, versions and installs the platform for self-hosted
+customers.
 
 ## Considered options
 
-### Decision 1: how a topology relates to the services
+- **Status quo:** each deployment keeps its own artifact, as today: it packages the services its own
+  way, pins its own versions and has its own installer.
+- **One topology for every customer:** every self-hosted install runs a container per service on
+  Docker Compose, from one artifact; the smallest installs run the same topology on a small host,
+  and Kubernetes is left to customers.
+- **Shared builds, an artifact per topology:** each service is built once, and each topology
+  packages those builds with its own installer and its own version pins.
+- **Shared builds, a release manifest and one installer:** each service is built once; each release
+  publishes one signed manifest of the services and versions tested together; one installer turns
+  the manifest and the customer's choices into what the chosen topology runs.
 
-- **A build per topology:** each topology packages the services its own way, as each of today's
-  three artifacts does.
-- **One build per service:** each service is built once, as one image and as one library. Every
-  topology arranges those same builds; none has a fork of a service.
-
-|                                                | A build per topology           | One build per service |
-| ---------------------------------------------- | ------------------------------ | --------------------- |
-| A service's code is the same in every topology | ⚠️ only where packaging allows | ✅                    |
-| A fix ships to every topology at once          | ❌ once per artifact           | ✅                    |
-| A topology can be added without service work   | ❌                             | ✅ packaging only     |
-| Each topology tested end to end                | ✅                             | ✅                    |
-
-### Decision 2: which topologies are supported
-
-- **A container per service:** each service in its own process and container, on Docker Compose.
-- **One container:** every service in one process, in one container, for the smallest installs.
-- **Kubernetes:** each service in its own pods, from a Helm chart.
-
-Each topology needs different backing services:
-
-|                 | A container per service    | One container           | Kubernetes              |
-| --------------- | -------------------------- | ----------------------- | ----------------------- |
-| Database        | ✅ a supported database    | ✅ a supported database | ✅ a supported database |
-| Message broker  | ⚠️ a supported broker      | ✅ none: in process     | ⚠️ a supported broker   |
-| Network cache   | ⚠️ a shared cache          | ✅ none: in process     | ⚠️ a shared cache       |
-| Memory          | ⚠️ one runtime per service | ✅ one runtime          | ⚠️ one runtime per pod  |
-| Fault isolation | ✅ per service             | ❌ one process          | ✅ per pod              |
-| Scales out      | ❌ one host                | ❌ one host             | ✅                      |
-
-### Decision 3: what a customer installs
-
-- **Pins per artifact:** each artifact pins its own versions, as today.
-- **The latest of everything:** each service's latest version, with nothing recording which set was
-  tested together.
-- **A release manifest:** each release publishes one signed manifest naming every product, the
-  services each needs, each service's version and image digest, the databases, brokers and caches it
-  supports, and the topologies it supports.
-
-|                                                 | Pins per artifact | The latest of everything | A release manifest |
-| ----------------------------------------------- | ----------------- | ------------------------ | ------------------ |
-| The installed set was tested together           | ⚠️ per artifact   | ❌                       | ✅                 |
-| Services version independently                  | ❌                | ✅                       | ✅                 |
-| Every topology installs the same set            | ❌                | ✅                       | ✅                 |
-| What a customer runs can be named in one string | ❌                | ❌                       | ✅ the release     |
-| Its integrity can be checked before installing  | ❌                | ❌                       | ✅ signed          |
-
-### Decision 4: how a customer installs it
-
-- **A tool per topology:** each artifact keeps its own installer and settings, as today.
-- **One installer:** one tool reads a release manifest and the customer's choices of products,
-  topology and backing services, works out the services those products need, checks the choices
-  against what the manifest supports, and writes what the chosen topology runs: Compose files, the
-  one container's settings, or Helm values.
-
-|                                                    | A tool per topology | One installer       |
-| -------------------------------------------------- | ------------------- | ------------------- |
-| One set of questions and settings                  | ❌                  | ✅                  |
-| Choosing products works the same in every topology | ❌                  | ✅                  |
-| An unsupported choice is refused before install    | ⚠️ per tool         | ✅                  |
-| Moving between topologies                          | ❌ reinstall        | ✅ rewrite          |
-| Upgrading                                          | ⚠️ per tool         | ✅ a newer manifest |
+|                                                    | Status quo                 | One topology for every customer         | Shared builds, an artifact per topology | Shared builds, a release manifest and one installer |
+| -------------------------------------------------- | -------------------------- | --------------------------------------- | --------------------------------------- | --------------------------------------------------- |
+| A service is built once for every topology         | ❌                         | ✅                                      | ✅                                      | ✅                                                  |
+| Customers choose a topology                        | ✅                         | ❌                                      | ✅                                      | ✅                                                  |
+| Customers choose products                          | ❌                         | ⚠️ by editing the artifact              | ⚠️ once per artifact                    | ✅                                                  |
+| Customers choose a database and broker             | ⚠️ differs by artifact     | ✅                                      | ⚠️ differs by artifact                  | ✅                                                  |
+| The installed set is named and was tested together | ⚠️ per artifact            | ⚠️ one artifact's pins                  | ⚠️ per artifact                         | ✅ a signed release                                 |
+| One set of install questions                       | ❌                         | ✅                                      | ❌                                      | ✅                                                  |
+| A small install's memory                           | ⚠️ one runtime per service | ❌ one runtime per service              | ✅ one runtime                          | ✅ one runtime                                      |
+| New things to build                                | ✅ none                    | ⚠️ moving Lite and Kubernetes customers | ⚠️ shared builds                        | ❌ shared builds, the manifest and the installer    |
 
 ## Decision outcome
 
-### Decision 1: how a topology relates to the services
+Chosen option: **Shared builds, a release manifest and one installer**, because it is the only
+option in which a customer chooses their topology, products and backing services from one set of
+questions, and installs a set of services that was tested together.
 
-Chosen option: **One build per service**, because a service's code, fixes and tests are then the
-same in every topology, and a topology is a packaging concern that service authors don't see.
+The rules:
 
-### Decision 2: which topologies are supported
+1. **One build per service.** Each service is built once, as one image and as one library. Every
+   topology arranges those same builds; none has a fork of a service, and a topology is a packaging
+   concern that service authors don't see.
+2. **Three topologies.** Bitwarden supports a container per service on Docker Compose, one container
+   for the smallest installs, and Kubernetes from a Helm chart. Each needs different backing
+   services:
 
-Chosen option: **all three**, because they serve different customers: a container per service for
-most installs, one container for the smallest, and Kubernetes for those who run everything there.
+   |                 | A container per service    | One container           | Kubernetes              |
+   | --------------- | -------------------------- | ----------------------- | ----------------------- |
+   | Database        | ✅ a supported database    | ✅ a supported database | ✅ a supported database |
+   | Message broker  | ⚠️ a supported broker      | ✅ none: in process     | ⚠️ a supported broker   |
+   | Network cache   | ⚠️ a shared cache          | ✅ none: in process     | ⚠️ a shared cache       |
+   | Memory          | ⚠️ one runtime per service | ✅ one runtime          | ⚠️ one runtime per pod  |
+   | Fault isolation | ✅ per service             | ❌ one process          | ✅ per pod              |
+   | Scales out      | ❌ one host                | ❌ one host             | ✅                      |
 
-In the one-container topology, every service runs in one process with one DI container, each
-service's registrations held apart from every other's, as libraries of one host. Messages go between
-services in process, each kept in the sending service's outbox until every receiver has handled it,
-so no broker is shipped. The network cache is one in-process store every service shares, so an
-owning service's invalidation reaches every reader.
+3. **One container, one process.** In the one-container topology every service runs in one process
+   with one DI container, each service's registrations held apart from every other's, as libraries
+   of one host. Messages go between services in process, each kept in the sending service's outbox
+   until every receiver has handled it, so no broker is shipped. The network cache is one in-process
+   store every service shares, so an owning service's invalidation reaches every reader.
+4. **A release manifest.** Each release publishes one signed manifest naming every product, the
+   services each needs, each service's version and image digest, the databases, brokers and caches
+   it supports, and the topologies it supports. A release is
+   [ADR 0035](./0035-service-oriented-architecture.md)'s "latest version of everything", recorded
+   and tested.
+5. **One installer.** One installer reads a release manifest and the customer's choices of products,
+   topology and backing services. It works out the services those products need, refuses a
+   combination the release doesn't support before anything runs, and writes what the chosen topology
+   runs: Compose files, the one container's settings, or Helm values. Upgrading is installing a
+   newer release.
+6. **Backing services from a supported list.** The customer chooses each backing service the
+   topology needs from the release's supported list, bundled with the install or their own.
 
-### Decision 3: what a customer installs
+### How each topology is installed
 
-Chosen option: **A release manifest**, because it names, in one string, a set of services tested
-together, while services keep versioning independently. A release is
-[ADR 0035](./0035-service-oriented-architecture.md)'s "latest version of everything", recorded and
-tested.
+In every topology the installer comes from the same place, reads the same manifest, and pins every
+image it writes to the digest the manifest names. What it writes, and what runs it, differ.
 
-### Decision 4: how a customer installs it
+#### A container per service
 
-Chosen option: **One installer**, because the customer answers one set of questions whatever the
-topology, and the installer refuses a combination the release doesn't support before anything runs.
+```mermaid
+flowchart LR
+    Admin[Customer's administrator]
+    subgraph bitwarden [Published by Bitwarden]
+        Manifest[Signed release manifest]
+        Images[("ghcr.io/bitwarden: the installer, and an image per service")]
+    end
+    Others[("Publishers' registries: database, broker and cache images")]
+    subgraph host [Customer's host]
+        Installer[Installer]
+        Compose[Compose files and settings]
+        Services[A container per chosen service]
+        Backing[Database, broker and cache: bundled, or the customer's own]
+    end
+    Images -- "1. Pulled" --> Installer
+    Admin -- "2. Chooses products, database and broker" --> Installer
+    Manifest -- "3. Read, and its signature checked" --> Installer
+    Installer -- "4. Writes, each image pinned by digest" --> Compose
+    Compose -- "5. Docker Compose starts" --> Services
+    Images -- "6. Pulled by digest" --> Services
+    Others -. "7. Pulled when bundled" .-> Backing
+    Services --> Backing
+```
+
+> _Perspective: for engineers and reviewers, what a container-per-service install pulls, from where,
+> and what the installer writes. Container level. Omits the web vault and the edge proxy, which are
+> images like any service's._
+
+#### One container
+
+```mermaid
+flowchart LR
+    Admin[Customer's administrator]
+    subgraph bitwarden [Published by Bitwarden]
+        Manifest[Signed release manifest]
+        Images[("ghcr.io/bitwarden: the installer, and the one-container image")]
+    end
+    Others[("Publishers' registries: database images")]
+    subgraph host [Customer's host]
+        Installer[Installer]
+        Compose[Compose file and settings]
+        One["One container: every chosen service in one process"]
+        Database[Database: bundled, or the customer's own]
+    end
+    Images -- "1. Pulled" --> Installer
+    Admin -- "2. Chooses products and database" --> Installer
+    Manifest -- "3. Read, and its signature checked" --> Installer
+    Installer -- "4. Writes, the image pinned by digest" --> Compose
+    Compose -- "5. Docker Compose starts" --> One
+    Images -- "6. Pulled by digest" --> One
+    Others -. "7. Pulled when bundled" .-> Database
+    One --> Database
+```
+
+> _Perspective: for engineers and reviewers, what a one-container install pulls, from where, and
+> what the installer writes. Container level. The one-container image is built from the same service
+> libraries as every service's own image._
+
+#### Kubernetes
+
+```mermaid
+flowchart LR
+    Admin[Customer's administrator]
+    subgraph bitwarden [Published by Bitwarden]
+        Manifest[Signed release manifest]
+        Images[("ghcr.io/bitwarden: the installer, and an image per service")]
+        Chart[("charts.bitwarden.com: the Helm chart")]
+    end
+    Others[("Publishers' registries: database, broker and cache images")]
+    subgraph workstation [Administrator's workstation]
+        Installer[Installer]
+        Values[Helm values]
+    end
+    subgraph cluster [Customer's cluster]
+        Pods[Pods for each chosen service]
+        Backing[Database, broker and cache: bundled, or the customer's own]
+    end
+    Images -- "1. Pulled" --> Installer
+    Admin -- "2. Chooses products, database and broker" --> Installer
+    Manifest -- "3. Read, and its signature checked" --> Installer
+    Installer -- "4. Writes, each image pinned by digest" --> Values
+    Values -- "5. Helm installs the chart with them" --> Pods
+    Chart -- "6. Pulled at the version the manifest names" --> Pods
+    Images -- "7. Pulled by digest" --> Pods
+    Others -. "8. Pulled when bundled" .-> Backing
+    Pods --> Backing
+```
+
+> _Perspective: for engineers and reviewers, what a Kubernetes install pulls, from where, and what
+> the installer writes. Container level. Where the manifest and the installer are published is
+> decided with the release manifest (Plan)._
 
 ### Positive consequences
 
@@ -154,7 +223,7 @@ topology, and the installer refuses a combination the release doesn't support be
   versions.
 - Topologies, products, databases and brokers multiply, so not every combination can be tested end
   to end every release.
-- The installer and the manifest are new products to build and maintain, replacing three.
+- The installer and the manifest are new things to build and maintain, replacing three artifacts.
 
 ### Plan
 
@@ -168,8 +237,9 @@ topology, and the installer refuses a combination the release doesn't support be
 - **Backing services:** decide in an ADR which databases, brokers and caches each topology supports,
   bundled and customer-supplied, and which combinations are tested end to end every release and
   which are built and smoke-tested only.
-- **Releases:** decide in an ADR the release manifest's format, how it is signed and published, and
-  the version skew a service supports with the others in a release during an upgrade.
+- **Releases:** decide in an ADR the release manifest's format, where it and the installer are
+  published, how the manifest is signed, and the version skew a service supports with the others in
+  a release during an upgrade.
 - **The installer:** decide in an ADR the installer, which replaces `bitwarden.sh`, Bitwarden Lite's
   Compose file and the Helm chart's own settings, and how a customer moves from today's artifacts to
   it.
