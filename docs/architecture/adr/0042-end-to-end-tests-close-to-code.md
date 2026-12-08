@@ -29,6 +29,8 @@ Keeping the tests in a separate repository has the following costs:
 
 - A change and its end-to-end test live in different repositories, so a change in behavior takes two
   pull requests and leaves the tests broken in between.
+- The pull request in the test repository needs its own review from that repository's code owners,
+  which is hard to get without following up on it.
 - Running the tests takes a second checkout, with its own toolchain and an internal setup guide.
 - No suite runs automatically on the pull request that changes the code. Scheduled runs find a
   regression after the change merges.
@@ -73,10 +75,12 @@ The rules:
 
 1. End-to-end tests `MUST` live in the repository of the code they cover. The engineering teams that
    own the functionality determine which repository that is.
-1. A test `MUST NOT` be retired from the test repository until an automated end-to-end test covers
-   the same behavior.
+1. A test `MUST NOT` be retired from the test repository until a relevant test in the code
+   repository covers the same behavior.
 1. Code that end-to-end tests in more than one repository depend on `MUST NOT` be duplicated across
    those repositories. It `MUST` live in one shared repository that each of them consumes.
+1. Secrets that tests use `MUST` be stored in Bitwarden Secrets Manager and read at run time. They
+   `MUST NOT` be committed to any repository.
 
 ### Positive consequences
 
@@ -91,9 +95,8 @@ The rules:
 - End-to-end tests are split between the test repository and the code repositories until the
   existing tests have moved.
 - No single repository covers the clients, mobile and the API.
-- A test that moves into a public repository becomes public, along with any environment names,
-  account names or setup details written into it. The suites already read their environment secrets
-  from Secrets Manager.
+- A test that moves into a public repository becomes public. Test data is fake, and secrets stay in
+  Secrets Manager under rule 4.
 
 ### Plan
 
