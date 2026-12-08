@@ -1,11 +1,11 @@
 ---
-adr: "0042"
+adr: "0043"
 status: Proposed
 date: 2026-11-24
 tags: [clients, tests]
 ---
 
-# 0042 - Adopt Playwright for clients end-to-end testing
+# 0043 - Adopt Playwright for clients end-to-end testing
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
