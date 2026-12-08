@@ -1,11 +1,11 @@
 ---
-adr: "0043"
+adr: "0044"
 status: Proposed
 date: 2026-12-07
 tags: [server, server-sdk]
 ---
 
-# 0043 - Self-hosted deployment topologies
+# 0044 - Self-hosted deployment topologies
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
