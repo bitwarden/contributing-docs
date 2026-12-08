@@ -1,11 +1,11 @@
 ---
-adr: "0042"
+adr: "0043"
 status: Proposed
 date: 2026-11-24
 tags: [clients, tests]
 ---
 
-# 0042 - Adopt Playwright for clients end-to-end testing
+# 0043 - Adopt Playwright for clients end-to-end testing
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
@@ -25,25 +25,11 @@ is over 1,400 test methods. The repository also holds mobile, CLI and API test m
 ADR does not impact.
 
 The Selenium WebDriver end-to-end tests are not part of a client developer's workflow. No engineer
-outside QA runs them while writing a change, because there is a barrier to setting them up, and
-because they are yet another pull request to manage. The bar this ADR sets is one command from a
-`bitwarden/clients` checkout, with the tests present locally for everyone. A developer, or an agent
-working on a change, should write end-to-end tests confirming the behavior works as expected. Tests
-are part of the change, not an afterthought.
+outside QA runs them while writing a change, because there is a barrier to setting them up. A
+developer, or an agent working on a change, should write end-to-end tests confirming the behavior
+works as expected. Tests are part of the change, not an afterthought.
 
-Keeping the tests in a separate repository has the following costs:
-
-- A client change and its end-to-end test live in different repositories and different languages, so
-  a change in behavior takes two pull requests and leaves the tests broken in between.
-- Running a suite takes a second checkout, a second toolchain, a Secrets Manager access token and a
-  target, either a named environment or a base URL, with an internal setup guide.
-- No test in the test repository runs automatically on a `bitwarden/clients` pull request. The web,
-  extension and desktop suites run on a weekday schedule. The pull-request workflows in the test
-  repository build, lint and review the test code itself.
-- The nightly extension and desktop runs test the build from `main`, so they find a regression after
-  it merges. Web tests run against a deployed environment.
-
-The Selenium WebDriver stack carries its own costs, independent of where the tests live:
+The Selenium WebDriver stack carries a cost:
 
 - Selenium WebDriver is a browser automation library, not a test framework, so the test repository
   pairs it with NUnit. Waiting for elements and capturing a failure are code the test authors write
@@ -74,9 +60,6 @@ Playwright predates the POC at Bitwarden:
 [`bitwarden/browser-interactions-testing`](https://github.com/bitwarden/browser-interactions-testing)
 runs the extension's autofill tests on it.
 
-End-to-end tests now have three homes and no rule for where a new one goes. This ADR supplies that
-rule.
-
 ## Considered options
 
 - **Keep Selenium WebDriver in the test repository:** the status quo.
@@ -99,22 +82,20 @@ rule.
 
 **Cons**
 
-- Every cost listed in the context: a second repository and language, no run on a client pull
-  request, regressions found after merge, and waits and failure capture written by hand.
+- Keeps the hand-written waits and failure capture described in the context.
 - No one outside QA runs the tests while writing a change.
 
 ### Move the Selenium WebDriver suites into `bitwarden/clients`
 
 **Pros**
 
-- A client change and its end-to-end test land in one pull request, and the suites can run on it.
 - Keeps the 1,400 existing test methods and their page objects, with no rewrite.
 - Language is no obstacle: the C# projects can sit in `bitwarden/clients` as they are.
 
 **Cons**
 
-- A C# and .NET toolchain in a TypeScript repository. The one command from a clients checkout now
-  installs .NET, and every client engineer writes tests in a language they do not otherwise use.
+- A C# and .NET toolchain in a TypeScript repository. Running the suites from a clients checkout
+  needs .NET, and every client engineer writes tests in a language they do not otherwise use.
 - Keeps the hand-written waits and failure capture described in the context.
 
 ### Adopt WebdriverIO in `bitwarden/clients`
@@ -126,7 +107,7 @@ and the SSH agent.
 
 **Pros**
 
-- Same repository and language as the clients, and the suites can run on the pull request.
+- Same language as the clients.
 - "WebdriverIO will automatically wait for the element to be visible and interactable, no manual
   waits are needed when using the commands" ([Auto-waiting](https://webdriver.io/docs/autowait)).
 - A failing test can keep a trace, a screenshot and a video. The trace holds a screenshot of each
@@ -164,7 +145,7 @@ and the SSH agent.
 
 **Pros**
 
-- Same repository and language as the clients, and the suites can run on the pull request.
+- Same language as the clients.
 - Already in-use at Bitwarden.
 - "It auto-waits for all the relevant checks to pass and only then performs the requested action"
   ([Auto-waiting](https://playwright.dev/docs/actionability)).
@@ -192,21 +173,16 @@ and the SSH agent.
 
 ## Decision outcome
 
-Chosen option: **Adopt Playwright in `bitwarden/clients`**, because we want the test suite to live
-with the code it covers so a change and its test are one atomic pull request, and because Playwright
-is perceived as the easiest option for writing tests. The POC runs its web vault, browser extension
-and desktop suites nightly against the development environment.
+Chosen option: **Adopt Playwright in `bitwarden/clients`**, because Playwright is perceived as the
+easiest option for writing tests. The POC runs its web vault, browser extension and desktop suites
+nightly against the development environment.
 
 The rules:
 
 1. New end-to-end tests for the web vault, the Chromium browser extension and desktop `MUST` be
    written in Playwright under `e2e/` in `bitwarden/clients`.
-1. Running a suite `MUST` be one command from a `bitwarden/clients` checkout, with no second
-   repository, toolchain or internal setup guide.
-1. A Selenium WebDriver test `MUST NOT` be retired until an automated end-to-end test covers the
-   same behavior. The engineering teams that own the functionality will determine the appropriate
-   location for the replacement end-to-end behavior test. `bitwarden/browser-interactions-testing`
-   keeps its autofill tests.
+1. A Selenium WebDriver test `MUST NOT` be retired until a relevant test in the code repository
+   covers the same behavior. `bitwarden/browser-interactions-testing` keeps its autofill tests.
 1. Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
    `data-testid` attribute to product code.
 1. A test that changes account state `MUST` create its own data and `MUST NOT` rely on a shared
@@ -223,10 +199,7 @@ The rules:
 
 ### Positive consequences
 
-- A client change and its end-to-end test are written, reviewed and merged in one pull request. This
-  prevents any drift between the two, and makes changes easier and safer.
 - The barrier to write end-to-end tests becomes lower.
-- Extension and desktop changes can be tested from the pull request's build, before merge.
 - A failing test keeps a trace, a screenshot and a video.
 - Shared unlock, biometrics and passkeys have working tests in the POC.
 
@@ -239,7 +212,7 @@ The rules:
 ### Plan
 
 - Tech leads and the architecture group publish a test organization plan that settles:
-  - Where a team's tests live and who owns them.
+  - Who owns a team's tests.
   - Where Firefox, Edge and Safari extension coverage lives.
   - Naming, tags, and shared fixtures and page objects.
   - What runs on a pull request and what runs nightly, and who is told when it fails.
