@@ -82,6 +82,15 @@ The rules:
 1. Secrets that tests use `MUST` be stored in Bitwarden Secrets Manager and read at run time. They
    `MUST NOT` be committed to any repository.
 
+### Autofill interaction tests
+
+Rule 1 does not apply to autofill interaction tests. They test the extension's injected Bitwarden
+experiences against web experiences that Bitwarden does not own, so their test surface is the web
+and its patterns rather than a Bitwarden repository. They stay in
+[`bitwarden/browser-interactions-testing`](https://github.com/bitwarden/browser-interactions-testing),
+which runs against the [`bitwarden/test-the-web`](https://github.com/bitwarden/test-the-web) pattern
+library.
+
 ### Positive consequences
 
 - A change and its end-to-end test are written, reviewed and merged in one pull request, which keeps
