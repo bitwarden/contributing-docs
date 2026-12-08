@@ -181,8 +181,8 @@ The rules:
 
 1. New end-to-end tests for the web vault, the Chromium browser extension and desktop `MUST` be
    written in Playwright under `e2e/` in `bitwarden/clients`.
-1. A Selenium WebDriver test `MUST NOT` be retired until an automated end-to-end test covers the
-   same behavior. `bitwarden/browser-interactions-testing` keeps its autofill tests.
+1. A Selenium WebDriver test `MUST NOT` be retired until a relevant test in the code repository
+   covers the same behavior. `bitwarden/browser-interactions-testing` keeps its autofill tests.
 1. Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
    `data-testid` attribute to product code.
 1. A test that changes account state `MUST` create its own data and `MUST NOT` rely on a shared
