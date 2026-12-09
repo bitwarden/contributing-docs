@@ -22,6 +22,7 @@ deprioritized
 diffable
 dockerized
 dotfile
+dotnetup
 downcasting
 F-Droid
 fieldsets
