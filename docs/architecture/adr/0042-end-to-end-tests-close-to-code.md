@@ -1,6 +1,6 @@
 ---
 adr: "0042"
-status: Proposed
+status: Accepted
 date: 2026-12-08
 tags: [clients, mobile, server, tests]
 ---
