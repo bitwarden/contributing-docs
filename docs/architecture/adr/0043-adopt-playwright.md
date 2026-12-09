@@ -182,7 +182,7 @@ The rules:
 1. New end-to-end tests for the web vault, the Chromium browser extension and desktop `MUST` be
    written in Playwright under `e2e/` in `bitwarden/clients`.
 1. A Selenium WebDriver test `MUST NOT` be retired until a relevant test in the code repository
-   covers the same behavior. `bitwarden/browser-interactions-testing` keeps its autofill tests.
+   covers the same behavior.
 1. Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
    `data-testid` attribute to product code.
 1. A test that changes account state `MUST` create its own data and `MUST NOT` rely on a shared
@@ -196,6 +196,14 @@ The rules:
    [trace](https://playwright.dev/docs/trace-viewer) records the page's network requests, a DOM
    snapshot of each action and the values passed to actions such as `fill()`, so a test's login puts
    the account's password in the trace.
+
+### Autofill interaction tests
+
+Of the rules above, only rule 6 applies to autofill interaction tests
+([ADR-0042](./0042-end-to-end-tests-close-to-code.md#autofill-interaction-tests)).
+`bitwarden/browser-interactions-testing` sets its own framework requirements to enable testing
+representations of a chaotic and adversarial surface (the web). It uses Playwright at time of
+writing.
 
 ### Positive consequences
 
