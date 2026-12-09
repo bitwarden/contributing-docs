@@ -91,11 +91,12 @@ The rules:
    | Fault isolation | ✅ per service             | ❌ one process          | ✅ per pod              |
    | Scales out      | ❌ one host                | ❌ one host             | ✅                      |
 
-3. **One container, one process.** In the one-container topology every service runs in one process
-   with one DI container, each service's registrations held apart from every other's, as libraries
-   of one host. Messages go between services in process, each kept in the sending service's outbox
-   until every receiver has handled it, so no broker is shipped. The network cache is one in-process
-   store every service shares, so an owning service's invalidation reaches every reader.
+3. **One container, one process.** In the one-container topology every service runs in one process,
+   each with its own DI container, behind one web server that passes each request to the service it
+   is for. Each service is built and runs as it does on its own. Messages go between services in
+   process, each kept in the sending service's outbox until every receiver has handled it, so no
+   broker is shipped. The network cache is one in-process store every service shares, so an owning
+   service's invalidation reaches every reader.
 4. **Named, tested releases.** Services publish new versions to `ghcr.io/bitwarden` continuously,
    with semantic versions. Bitwarden periodically names a release: one set of every service, at one
    version each, that passed the end-to-end tests together. Self-hosted customers are supported on
@@ -251,9 +252,8 @@ flowchart LR
 
 - **Topologies:** publish the supported topologies, and what each needs, in the self-hosting
   documentation.
-- **One container:** add library hosting to `Bitwarden.Server.Sdk.Service`, with a CI check that
-  fails when a service registers something the host can't hold apart, and an in-process transport to
-  `Bitwarden.Server.Sdk.MessageBroker`.
+- **One container:** add a single-process host to `Bitwarden.Server.Sdk.Service`, an in-process
+  transport to `Bitwarden.Server.Sdk.MessageBroker`, and one in-process cache the services share.
 - **Products:** decide in an ADR how a product declares the services it needs, and how the installer
   works out the services a choice of products requires.
 - **Backing services:** decide in an ADR which databases, brokers and caches each topology supports,
