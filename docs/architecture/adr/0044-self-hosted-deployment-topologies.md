@@ -49,18 +49,20 @@ customers.
 - **One topology for every customer:** every self-hosted install runs a container per service on
   Docker Compose, from one artifact; the smallest installs run the same topology on a small host,
   and Kubernetes is left to customers.
-- **Shared builds, an artifact per topology:** each service is built once, and each topology
-  packages those builds with its own installer and its own version pins.
+- **Shared builds, an artifact per topology:** each service is built once, to run alone or in one
+  process with the others, and each topology packages those builds with its own installer and its
+  own version pins.
 - **Continuous per-service releases:** each service publishes new versions continuously, with
   semantic versions, and declares which versions of the other services it was tested with; the
   installer resolves a set from those declarations, and nothing is released as a whole.
-- **Shared builds, a release manifest and one installer:** each service is built once; each release
-  publishes one signed manifest of the services and versions tested together; one installer turns
-  the manifest and the customer's choices into what the chosen topology runs.
+- **Shared builds, a release manifest and one installer:** each service is built once, to run alone
+  or in one process with the others; each release publishes one signed manifest of the services and
+  versions tested together; one installer turns the manifest and the customer's choices into what
+  the chosen topology runs.
 
 |                                                    | Status quo                 | One topology for every customer         | Shared builds, an artifact per topology | Continuous per-service releases | Shared builds, a release manifest and one installer |
 | -------------------------------------------------- | -------------------------- | --------------------------------------- | --------------------------------------- | ------------------------------- | --------------------------------------------------- |
-| A service is built once for every topology         | ❌                         | ✅                                      | ✅                                      | ✅                              | ✅                                                  |
+| A service's build runs alone or in one process     | ❌                         | ❌                                      | ✅                                      | ✅                              | ✅                                                  |
 | Services release independently                     | ❌                         | ❌                                      | ❌                                      | ✅                              | ✅ releases record their versions                   |
 | Customers choose a topology                        | ✅                         | ❌                                      | ✅                                      | ✅                              | ✅                                                  |
 | Customers choose products                          | ❌                         | ⚠️ by editing the artifact              | ⚠️ once per artifact                    | ✅                              | ✅                                                  |
