@@ -13,18 +13,21 @@ tags: [server, server-sdk]
 
 A self-hosted customer runs the Bitwarden platform on infrastructure they operate. Bitwarden Lite is
 a self-hosted deployment too: the smallest one. Today Bitwarden supports three ways to self-host,
-each with its own artifact, its own version pins and its own list of databases:
+each with its own artifact, its own way of running and upgrading, its own version pins and its own
+list of databases:
 
-| Deployment     | Artifact                                                                       | Versions                                              | Databases                                     |
-| -------------- | ------------------------------------------------------------------------------ | ----------------------------------------------------- | --------------------------------------------- |
-| Standard       | `bitwarden.sh`, whose setup image writes a Docker Compose file from a template | core, web and Key Connector, pinned in `version.json` | SQL Server                                    |
-| Bitwarden Lite | `bitwarden-lite/docker-compose.yml` and `settings.env`, running one image      | the image's tag                                       | SQL Server, PostgreSQL, MySQL/MariaDB, SQLite |
-| Kubernetes     | The `self-host` Helm chart                                                     | the chart's own version, and the images' `appVersion` | SQL Server, bundled or not; PostgreSQL        |
+| Deployment     | What the customer gets                                                                | Who runs and upgrades it                                       | Versions                                                                                                          | Databases                                     |
+| -------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Standard       | `bitwarden.sh`, a script; its setup image writes a Docker Compose file from templates | The script: `install`, `start`, then `updateself` and `update` | Core, web and Key Connector, written into the script and `version.json` by each release                           | SQL Server                                    |
+| Bitwarden Lite | A `docker-compose.yml` and `settings.env`, copied from examples, running one image    | The customer, with Docker Compose: `pull`, then `up`           | The image tag; each release writes the examples' default                                                          | SQL Server, PostgreSQL, MySQL/MariaDB, SQLite |
+| Kubernetes     | The `self-host` Helm chart, from `bitwarden/helm-charts`                              | The customer, with Helm: `helm upgrade`                        | Core and web defaults in the chart, written by that repository's own workflow; each chart version carries one set | SQL Server, bundled or not; PostgreSQL        |
 
-Sources: `bitwarden/self-host` and `bitwarden/helm-charts`, `main` as of 2026-12-07.
+Sources: `bitwarden/self-host` and `bitwarden/helm-charts`, `main` as of 2026-12-10, and the help
+center's Bitwarden Lite instructions.
 
-The three artifacts are maintained separately, so they drift. And all three package one product
-family's monolith.
+The three artifacts are maintained separately, so they drift: workflows in two repositories write
+the same release's versions into each one, and nothing checks that they agree. In every topology the
+customer decides when to upgrade. And all three package one product family's monolith.
 
 Bitwarden is moving to a [service-oriented architecture](./0035-service-oriented-architecture.md)
 (SOA) and to more than one product. A self-hosted customer will need to:
