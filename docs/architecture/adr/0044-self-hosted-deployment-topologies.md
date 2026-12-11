@@ -46,37 +46,37 @@ customers.
 
 - **Status quo:** each deployment keeps its own artifact, as today: it packages the services its own
   way, pins its own versions and has its own installer.
-- **One topology for every customer:** every self-hosted install runs a container per service on
+- **One installer + multi-process only:** every self-hosted install runs a container per service on
   Docker Compose, from one artifact; the smallest installs run the same topology on a small host,
   and Kubernetes is left to customers.
-- **Shared builds, an artifact per topology:** each service is built once, to run alone or in one
-  process with the others, and each topology packages those builds with its own installer and its
-  own version pins.
-- **Continuous per-service releases:** each service publishes new versions continuously, with
-  semantic versions, and declares which versions of the other services it was tested with; the
-  installer resolves a set from those declarations, and nothing is released as a whole.
-- **Shared builds, a release manifest and one installer:** each service is built once, to run alone
-  or in one process with the others; each release publishes one signed manifest of the services and
-  versions tested together; one installer turns the manifest and the customer's choices into what
-  the chosen topology runs.
+- **Multiple installers + single process:** each service can also run in one process with the
+  others, and each topology packages the services with its own installer and its own version pins.
+- **One installer + single process + latest versions:** each service can also run in one process
+  with the others; each service publishes new versions continuously, with semantic versions, and
+  declares which versions of the other services it was tested with; one installer resolves the
+  latest set those declarations allow, and nothing is released as a whole.
+- **One installer + single process + curated versions:** each service can also run in one process
+  with the others; each release publishes one signed manifest of the services and versions tested
+  together; one installer turns the manifest and the customer's choices into what the chosen
+  topology runs.
 
-|                                                    | Status quo                 | One topology for every customer         | Shared builds, an artifact per topology | Continuous per-service releases | Shared builds, a release manifest and one installer |
-| -------------------------------------------------- | -------------------------- | --------------------------------------- | --------------------------------------- | ------------------------------- | --------------------------------------------------- |
-| A service's build runs alone or in one process     | ❌                         | ❌                                      | ✅                                      | ✅                              | ✅                                                  |
-| Services release independently                     | ❌                         | ❌                                      | ❌                                      | ✅                              | ✅ releases record their versions                   |
-| Customers choose a topology                        | ✅                         | ❌                                      | ✅                                      | ✅                              | ✅                                                  |
-| Customers choose products                          | ❌                         | ⚠️ by editing the artifact              | ⚠️ once per artifact                    | ✅                              | ✅                                                  |
-| Customers choose a database and broker             | ⚠️ differs by artifact     | ✅                                      | ⚠️ differs by artifact                  | ✅                              | ✅                                                  |
-| The installed set is named and was tested together | ⚠️ per artifact            | ⚠️ one artifact's pins                  | ⚠️ per artifact                         | ❌ each install a different set | ✅ a signed release                                 |
-| One set of install questions                       | ❌                         | ✅                                      | ❌                                      | ✅                              | ✅                                                  |
-| A small install's memory                           | ⚠️ one runtime per service | ❌ one runtime per service              | ✅ one runtime                          | ✅ one runtime                  | ✅ one runtime                                      |
-| New things to build                                | ✅ none                    | ⚠️ moving Lite and Kubernetes customers | ⚠️ shared builds                        | ❌ shared builds, a resolver    | ❌ shared builds, the manifest and the installer    |
+|                                                    | Status quo                 | One installer + multi-process only      | Multiple installers + single process | One installer + single process + latest versions | One installer + single process + curated versions        |
+| -------------------------------------------------- | -------------------------- | --------------------------------------- | ------------------------------------ | ------------------------------------------------ | -------------------------------------------------------- |
+| A service's build runs alone or in one process     | ❌                         | ❌                                      | ✅                                   | ✅                                               | ✅                                                       |
+| Services release independently                     | ❌                         | ❌                                      | ❌                                   | ✅                                               | ✅ releases record their versions                        |
+| Customers choose a topology                        | ✅                         | ❌                                      | ✅                                   | ✅                                               | ✅                                                       |
+| Customers choose products                          | ❌                         | ⚠️ by editing the artifact              | ⚠️ once per artifact                 | ✅                                               | ✅                                                       |
+| Customers choose a database and broker             | ⚠️ differs by artifact     | ✅                                      | ⚠️ differs by artifact               | ✅                                               | ✅                                                       |
+| The installed set is named and was tested together | ⚠️ per artifact            | ⚠️ one artifact's pins                  | ⚠️ per artifact                      | ❌ each install a different set                  | ✅ a signed release                                      |
+| One set of install questions                       | ❌                         | ✅                                      | ❌                                   | ✅                                               | ✅                                                       |
+| A small install's memory                           | ⚠️ one runtime per service | ❌ one runtime per service              | ✅ one runtime                       | ✅ one runtime                                   | ✅ one runtime                                           |
+| New things to build                                | ✅ none                    | ⚠️ moving Lite and Kubernetes customers | ⚠️ a single-process host             | ❌ a single-process host, a resolver             | ❌ a single-process host, the manifest and the installer |
 
 ## Decision outcome
 
-Chosen option: **Shared builds, a release manifest and one installer**, because it is the only
-option in which a customer chooses their topology, products and backing services from one set of
-questions, and installs a set of services that was tested together.
+Chosen option: **One installer + single process + curated versions**, because it is the only option
+in which a customer chooses their topology, products and backing services from one set of questions,
+and installs a set of services that was tested together.
 
 The rules:
 
