@@ -31,15 +31,9 @@ there is a story where a reviewer can open that state directly, without clicking
 reach it. The pull request adds or updates whichever story makes that true. Storybook is where we
 review and document our interface.
 
-In practice that means a story file next to the component, with one story for each state it can be
-in. The test is what a reviewer can see, not which files have a story:
-
-- A sub-part of a compound component is already visible in its parent's stories.
-- A routing shell, or a component with no visible UI of its own, has nothing to show.
-- A page gets a story when its own layout or composition changes. A change to one of its children
-  belongs in that child's story.
-- A state that only appears deep in a flow still needs a story, because reaching it by hand is the
-  cost we are removing.
+The test is what a reviewer can see, not which files have a story. A sub-part of a compound
+component is covered by its parent, and a component with no visible UI of its own has nothing to
+show.
 
 ### Positive consequences
 
