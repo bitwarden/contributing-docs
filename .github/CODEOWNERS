@@ -21,13 +21,13 @@ docs/architecture/cryptography @bitwarden/team-key-management-dev @bitwarden/dep
 docs/architecture/security @bitwarden/team-appsec @bitwarden/dept-architecture
 
 # Shared workflows ownership
-.github/workflows/build.yml @bitwarden/dept-bre @bitwarden/tech-leads
+.github/workflows/build.yml @bitwarden/team-build-tooling @bitwarden/tech-leads
 
 # Docker-related files
-**/Dockerfile @bitwarden/team-appsec @bitwarden/dept-bre
-**/*.dockerignore @bitwarden/team-appsec @bitwarden/dept-bre
-**/entrypoint.sh @bitwarden/team-appsec @bitwarden/dept-bre
-**/docker-compose.yml @bitwarden/team-appsec @bitwarden/dept-bre
+**/Dockerfile @bitwarden/team-appsec @bitwarden/team-build-tooling
+**/*.dockerignore @bitwarden/team-appsec @bitwarden/team-build-tooling
+**/entrypoint.sh @bitwarden/team-appsec @bitwarden/team-build-tooling
+**/docker-compose.yml @bitwarden/team-appsec @bitwarden/team-build-tooling
 
 # Claude related files
 .claude/ @bitwarden/team-ai-sme @bitwarden/tech-leads
