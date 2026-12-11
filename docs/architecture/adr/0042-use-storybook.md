@@ -31,10 +31,6 @@ there is a story where a reviewer can open that state directly, without clicking
 reach it. The pull request adds or updates whichever story makes that true. Storybook is where we
 review and document our interface.
 
-The test is what a reviewer can see, not which files have a story. A sub-part of a compound
-component is covered by its parent, and a component with no visible UI of its own has nothing to
-show.
-
 ### Positive consequences
 
 - Reviewers and designers can look at any part of the interface without running an app.
