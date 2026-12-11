@@ -1,13 +1,19 @@
 ---
-adr: "0042"
+adr: "0044"
 status: Proposed
 date: 2026-11-20
-tags: [clients, angular]
+tags: [clients, angular, tests]
 ---
 
-# 0042 - Use Storybook for UI development
+# 0044 - Use Storybook for UI development
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
+
+## Notation
+
+This ADR uses [RFC 2119](https://www.rfc-editor.org/info/rfc2119/) keywords (`MUST`, `MUST NOT`,
+`SHOULD`, `SHOULD NOT`, `MAY`) deliberately. Anything marked `MUST` or `MUST NOT` is not negotiable
+at team level; a team that needs an exception brings the case to the architecture group.
 
 ## Context and problem statement
 
@@ -19,17 +25,21 @@ agents have the same problem: they write UI but have no way to look at what they
 Storybook solves this. A story renders a piece of UI in a chosen state at a URL anyone can open, and
 [Chromatic](../../contributing/pull-requests/chromatic.md) snapshots every story on every pull
 request. That also fills a gap in our testing: unit tests assert what the code does and end-to-end
-tests assert that a flow reaches the right outcome, but nothing else checks how the interface looks.
+tests ([ADR-0043](./0043-adopt-playwright.md)) assert that a flow reaches the right outcome, but
+nothing else checks how the interface looks.
 
 We already have Storybook and Chromatic set up in the `clients` repository, but most of our UI has
-no stories. We should make stories the norm rather than the exception.
+no stories. At time of writing the repository has 1,001 component files and 262 story files, 88 of
+them in the component library. We should make stories the norm rather than the exception.
 
 ## Decision
 
-Every visible change is visible in a story. If a pull request changes what something looks like,
-there is a story where a reviewer can open that state directly, without clicking through other UI to
-reach it. The pull request adds or updates whichever story makes that true. Storybook is where we
-review and document our interface.
+Storybook is where we review and document our interface.
+
+The rule:
+
+1. A pull request that changes what a component looks like `MUST` add or update a story that shows
+   that state directly, without clicking through other UI to reach it.
 
 ### Positive consequences
 
@@ -42,6 +52,7 @@ review and document our interface.
 - Every UI change now includes a story change.
 - Components that inject services need those services mocked to render in Storybook, and the mocks
   need to be kept up to date.
+- Chromatic bills per snapshot, so more stories means a higher bill on every pull request.
 
 ### Plan
 
