@@ -5,7 +5,7 @@ date: 2026-07-16
 tags: [clients, mobile, server, sdk]
 ---
 
-# 0033 - Adopt Mermaid diagram standard
+# 0033 - Mermaid diagram standard
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

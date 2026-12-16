@@ -6,7 +6,7 @@ date: 2022-07-25
 tags: [clients, angular]
 ---
 
-# 0011 - Scalable Angular Clients folder structure
+# 0011 - Angular folder structure
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

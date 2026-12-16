@@ -5,7 +5,7 @@ date: 2024-10-22
 tags: [server]
 ---
 
-# 0023 - Identifying Integrated Clients
+# 0023 - Integrated client identification
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

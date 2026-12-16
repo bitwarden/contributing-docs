@@ -5,7 +5,7 @@ date: 2026-06-08
 tags: [clients, server, sdk]
 ---
 
-# 0030 - Adopt pnpm as the JavaScript package manager
+# 0030 - pnpm as the JavaScript package manager
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

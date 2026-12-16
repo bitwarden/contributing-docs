@@ -5,7 +5,7 @@ date: 2026-08-05
 tags: [clients, mobile, server, sdk]
 ---
 
-# 0034 - Adopt engineering documentation standard
+# 0034 - Engineering documentation standard
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

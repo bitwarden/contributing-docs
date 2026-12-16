@@ -5,7 +5,7 @@ date: 2026-06-23
 tags: [server]
 ---
 
-# 0031 - Adopt Minimal APIs
+# 0031 - Minimal APIs
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

@@ -5,7 +5,7 @@ date: 2025-08-01
 tags: [clients, angular, i18n]
 ---
 
-# 0027 - Improved Localization
+# 0027 - Angular localization with `@angular/localize`
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

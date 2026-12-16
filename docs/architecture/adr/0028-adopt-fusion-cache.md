@@ -5,7 +5,7 @@ date: 2025-12-01
 tags: [server, server-sdk]
 ---
 
-# 0028 - Adopt FusionCache
+# 0028 - FusionCache
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

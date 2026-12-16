@@ -5,7 +5,7 @@ date: 2026-06-25
 tags: [server]
 ---
 
-# 0032 - Break up the Core project
+# 0032 - Feature-scoped libraries instead of `Core`
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

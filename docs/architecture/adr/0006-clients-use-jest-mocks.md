@@ -5,7 +5,7 @@ date: 2022-07-18
 tags: [clients, tests]
 ---
 
-# 0006 - Clients: Use Jest Mocks
+# 0006 - Jest mocks for clients
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

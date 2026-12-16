@@ -5,7 +5,7 @@ date: 2022-07-25
 tags: [clients, angular]
 ---
 
-# 0010 - Angular Modules
+# 0010 - Angular modules
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

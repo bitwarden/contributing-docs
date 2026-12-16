@@ -5,7 +5,7 @@ date: 2022-12-30
 tags: [mobile, watchOS]
 ---
 
-# 0017 - Use Swift to build watchOS app
+# 0017 - Swift for the watchOS app
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
