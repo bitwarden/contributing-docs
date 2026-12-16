@@ -26,10 +26,10 @@ NgModules. Standalone is the preferred way of organizing components going forwar
 >
 > -- <cite>https://angular.io/guide/architecture-modules</cite>
 
-In ADR [0002 Define public module in NPM packages](./0002-public-module-npm-packages.md) we decided
-to start using barrel files and restrict imports from other "modules". This solves some of the pain
-points we have encountered, however all components are still exported in the barrel files since they
-need to be defined in an Angular Module. This limits the usefulness of the barrel files.
+In [ADR-0002](./0002-public-module-npm-packages.md) we decided to start using barrel files and
+restrict imports from other "modules". This solves some of the pain points we have encountered,
+however all components are still exported in the barrel files since they need to be defined in an
+Angular Module. This limits the usefulness of the barrel files.
 
 Angular encourages creating many small NgModules, with people advocating for either one Module per
 feature, or going so far as defining one module per component. In Angular v14 this was made easier

@@ -14,8 +14,8 @@ tags: [clients, angular]
 
 We currently have a very fractured folder structure in the Angular clients with multiple competing
 folder structures. We need to standardize on a single folder structure which will allow us to
-continue growing without friction. This ADR builds upon
-[0010 Use Angular Modules](./0010-angular-ngmodules.md) and proposes a folder structure.
+continue growing without friction. This ADR builds upon [ADR-0010](./0010-angular-ngmodules.md) and
+proposes a folder structure.
 
 ### Resources
 
