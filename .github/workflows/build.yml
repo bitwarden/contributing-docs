@@ -9,11 +9,6 @@ on:
 permissions:
   contents: read
 
-# pnpm is provisioned only through Corepack, pinned to the approved version and its sha512
-# integrity hash so Corepack verifies the download.
-env:
-  PNPM_VERSION: 12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0
-
 jobs:
   lint:
     name: Build
@@ -30,11 +25,23 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      # Must run after setup-node so its Node doesn't shadow the Corepack shims on PATH.
+      # pnpm is provisioned only through Corepack, which activates the version and sha512 integrity
+      # hash pinned in package.json's packageManager field. Must run after setup-node so its Node
+      # doesn't shadow the Corepack shims on PATH.
       - name: Set up pnpm
         run: |
           corepack enable
-          corepack prepare "pnpm@${PNPM_VERSION}" --activate
+          corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Build
         run: |

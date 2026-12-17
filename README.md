@@ -12,11 +12,11 @@ field. [Corepack](https://github.com/nodejs/corepack) activates that exact pnpm 
 its integrity hash. Corepack ships with Node.js up to v24; on Node.js 25 and later, install it first
 with `npm install -g corepack`.
 
-1. Enable Corepack and activate the pinned pnpm version:
+1. Enable Corepack and activate the pnpm version pinned in `package.json`:
 
    ```bash
    corepack enable
-   corepack prepare pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0 --activate
+   corepack prepare --activate
    ```
 
 2. Install dependencies:

@@ -28,7 +28,8 @@
 ## Development commands
 
 ```bash
-pnpm install           # Install dependencies (pnpm is activated through Corepack)
+corepack enable && corepack prepare --activate  # One-time setup: activate the pinned pnpm
+pnpm install --frozen-lockfile                   # Install dependencies
 pnpm start             # Start local dev server with SSL (requires .env setup)
 pnpm start:insecure    # Start without SSL
 pnpm run build         # Generate static site
