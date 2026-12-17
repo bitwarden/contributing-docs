@@ -23,18 +23,19 @@
 - **React** - UI framework
 - **TypeScript**
 - **Node.js**
+- **pnpm** - Package manager, version pinned via `packageManager` in `package.json`
 
 ## Development commands
 
 ```bash
-npm ci                 # Install dependencies
-npm start              # Start local dev server with SSL (requires .env setup)
-npm start:insecure     # Start without SSL
-npm run build          # Generate static site
-npm run prettier       # Format code
-npm run lint           # Check code formatting
-npm run spellcheck     # Run cspell on Markdown files
-npm run typecheck      # Run TypeScript type checking
+pnpm install           # Install dependencies (pnpm is activated through Corepack)
+pnpm start             # Start local dev server with SSL (requires .env setup)
+pnpm start:insecure    # Start without SSL
+pnpm run build         # Generate static site
+pnpm run prettier      # Format code
+pnpm run lint          # Check code formatting
+pnpm run spellcheck    # Run cspell on Markdown files
+pnpm run typecheck     # Run TypeScript type checking
 ```
 
 ## Documentation writing guidelines
@@ -98,7 +99,7 @@ for full ownership details.
 
 1. Always follow the style guide (numbered instructions, code blocks, brevity)
 2. Consider if content should be conditional using `<Community>` or `<Bitwarden>` tags
-3. Run `npm run spellcheck` before committing
+3. Run `pnpm run spellcheck` before committing
 4. Ensure proper frontmatter is set (sidebar position, access restrictions, etc.)
 5. Reference the appropriate section (getting-started, contributing, or architecture)
 
@@ -120,9 +121,9 @@ for full ownership details.
 
 ## Testing before committing
 
-1. Run `npm run spellcheck` to catch typos
-2. Run `npm run lint` to ensure formatting is correct
-3. Run `npm start` to preview changes locally
+1. Run `pnpm run spellcheck` to catch typos
+2. Run `pnpm run lint` to ensure formatting is correct
+3. Run `pnpm start` to preview changes locally
 4. Verify conditional content displays correctly by switching between Community/Bitwarden modes in
    the dropdown
 

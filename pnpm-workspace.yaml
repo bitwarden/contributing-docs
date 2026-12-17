@@ -1,0 +1,8 @@
+# pnpm project settings. This repo is a single package, not a workspace.
+
+# Dependency install scripts are denied by default. Each entry must be explicit.
+allowBuilds:
+  # Postinstall only prints a funding banner.
+  core-js: false
+  # Optional macOS file watcher; ships a prebuilt binary, so no build is needed.
+  fsevents: false

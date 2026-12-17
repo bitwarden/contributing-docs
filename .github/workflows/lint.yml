@@ -9,6 +9,11 @@ on:
 permissions:
   contents: read
 
+# pnpm is provisioned only through Corepack, pinned to the approved version and its sha512
+# integrity hash so Corepack verifies the download.
+env:
+  PNPM_VERSION: 12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0
+
 jobs:
   lint:
     name: Lint
@@ -23,12 +28,16 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: "npm"
-          cache-dependency-path: "**/package-lock.json"
           node-version-file: ".nvmrc"
+
+      # Must run after setup-node so its Node doesn't shadow the Corepack shims on PATH.
+      - name: Set up pnpm
+        run: |
+          corepack enable
+          corepack prepare "pnpm@${PNPM_VERSION}" --activate
 
       - name: Lint and spellcheck
         run: |
-          npm ci
-          npm run lint
-          npm run spellcheck
+          pnpm install --frozen-lockfile
+          pnpm run lint
+          pnpm run spellcheck
