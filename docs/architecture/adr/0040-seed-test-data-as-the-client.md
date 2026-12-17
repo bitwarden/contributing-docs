@@ -5,7 +5,7 @@ date: 2026-11-05
 tags: [server, sdk, tests]
 ---
 
-# 0040 - Seed test data with internal tooling that acts as the client
+# 0040 - Test data seeding as the client
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

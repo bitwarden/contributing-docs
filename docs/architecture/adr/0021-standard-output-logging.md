@@ -5,7 +5,7 @@ date: 2023-07-13
 tags: [server]
 ---
 
-# 0021 - Logging to Standard Output
+# 0021 - Logging to standard output
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

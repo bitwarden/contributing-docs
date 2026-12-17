@@ -5,7 +5,7 @@ date: 2025-11-24
 tags: [clients, angular]
 ---
 
-# 0029 - Adopt Angular Signals for Component State
+# 0029 - Angular Signals for component state
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

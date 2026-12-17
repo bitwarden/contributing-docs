@@ -5,7 +5,7 @@ date: 2026-09-22
 tags: [clients, mobile, server, sdk, server-sdk]
 ---
 
-# 0037 - Ratchet restricted dependencies
+# 0037 - Restricted dependency ratchet
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

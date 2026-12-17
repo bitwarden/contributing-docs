@@ -115,6 +115,8 @@ for full ownership details.
 - Follow the MADR structure from the template on the ADR index (`docs/architecture/adr/index.mdx`):
   frontmatter (`adr`, `status`, `date`, `tags`), Context and problem statement, Considered options,
   Decision outcome
+- Title ADRs with a noun phrase, never a leading verb like "Adopt"; follow the "Titles" rules on the
+  ADR index
 
 ## Testing before committing
 

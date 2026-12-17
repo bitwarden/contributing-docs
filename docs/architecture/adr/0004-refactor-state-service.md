@@ -5,13 +5,13 @@ date: 2022-06-30
 tags: [clients, angular]
 ---
 
-# 0004 - Refactor State Service
+# 0004 - State service as a generic storage container
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
 ## Context and problem statement
 
-This ADR builds upon [Adopt Observable Data Services for Angular][observable].
+This ADR builds upon [Observable data services for Angular][observable].
 
 The Bitwarden clients currently have a quite complex state architecture, where all the state is
 handled by a single service. This has resulted in everything being tightly coupled to the

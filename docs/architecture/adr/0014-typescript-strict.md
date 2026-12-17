@@ -5,7 +5,7 @@ date: 2022-09-02
 tags: [clients, typescript]
 ---
 
-# 0014 - Adopt Typescript Strict flag
+# 0014 - TypeScript strict mode
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

@@ -5,7 +5,7 @@ date: 2026-10-05
 tags: [server, server-sdk]
 ---
 
-# 0039 - Base API standards on IETF RFCs
+# 0039 - IETF RFCs as the basis for API standards
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
