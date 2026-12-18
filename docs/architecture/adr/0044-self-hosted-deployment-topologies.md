@@ -56,9 +56,9 @@ customers.
   and declares which versions of the other services it was tested with; one installer resolves the
   latest set those declarations allow, and nothing is released as a whole.
 - **One installer + single/multi-process + curated versions:** each service can also run in one
-  process with the others; each release publishes one signed manifest of the services and versions
-  tested together; one installer turns the manifest and the customer's choices into what the chosen
-  topology runs.
+  process with the others; each release names the services and versions tested together, and ships
+  one installer that turns that release and the customer's choices into what the chosen topology
+  runs.
 
 |                                                    | Status quo                 | One installer + multi-process only      | Multiple installers + single/multi-process | One installer + single/multi-process + latest versions | One installer + single/multi-process + curated versions  |
 | -------------------------------------------------- | -------------------------- | --------------------------------------- | ------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------- |
@@ -106,19 +106,23 @@ The rules:
    with semantic versions. Bitwarden periodically names a release: one set of every service, at one
    version each, that passed the end-to-end tests together. Self-hosted customers are supported on
    released sets only.
-   - **A release manifest:** each release publishes one signed manifest as an OCI artifact in
-     `ghcr.io/bitwarden`, beside the images it names, so a customer who mirrors the registry mirrors
-     the manifest with them. It names every product, the services each needs, each service's version
-     and image digest, the Helm chart's version, the databases, brokers and caches the release
-     supports, and the topologies it supports.
-   - **A patch release:** a fix to a released set is a new release, with its own manifest, that
-     changes only patch versions of services and passes the same tests.
-   - **Releases never change:** a published manifest is never edited or replaced.
-5. **One installer.** The installer is an image in `ghcr.io/bitwarden`, which an administrator runs
-   with Docker. It reads a release manifest and the administrator's choices of products, topology
-   and backing services, works out the services those products need, and refuses a combination the
-   release doesn't support before anything runs. Then it writes what the chosen topology runs, every
-   image pinned to the digest the manifest names:
+   - **A release manifest:** each release's manifest is built into that release's installer image,
+     so what was tested together and the tool that installs it are one artifact, signed once. It
+     names every product, the services each needs, each service's version and image digest, the Helm
+     chart's version, the databases, brokers and caches the release supports, and the topologies it
+     supports. A copy published on its own can follow if Helm users, scanners or update checks need
+     one.
+   - **A patch release:** a fix to a released set is a new release, with its own manifest and
+     installer, that changes only patch versions of services and passes the same tests.
+   - **Releases never change:** a published installer image, and the manifest in it, is never edited
+     or replaced.
+5. **One installer per release.** Each release publishes its installer as an image in
+   `ghcr.io/bitwarden`, tagged with the release's version. An administrator chooses a release by
+   choosing which installer image to run with Docker; the installer asks no version question. It
+   reads the manifest it carries and the administrator's choices of products, topology and backing
+   services, works out the services those products need, and refuses a combination the release
+   doesn't support before anything runs. Then it writes what the chosen topology runs, every image
+   pinned to the digest the manifest names:
 
    | Topology                | The installer writes                                                                                                      | Which runs it  |
    | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------- |
@@ -126,15 +130,18 @@ The rules:
    | One container           | A Docker Compose file, with the one container and any bundled database, and its settings file                             | Docker Compose |
    | Kubernetes              | A Helm values file for Bitwarden's Helm chart, which comes from `charts.bitwarden.com`                                    | Helm           |
 
-   Upgrading is running the installer on a newer release.
+   An installer installs only its own release. Upgrading is running a newer release's installer,
+   which moves the install to that release. Every release ships an installer, even when the
+   installer's code hasn't changed, because a later release may write these files differently.
 
 6. **Backing services from a supported list.** The customer chooses each backing service the
    topology needs from the release's supported list, bundled with the install or their own.
 
 ### How each topology is installed
 
-In every topology the administrator runs the same installer image, which reads the same manifest
-from `ghcr.io/bitwarden`. What it writes, and what runs that, differ.
+In every topology the administrator runs the chosen release's installer image from
+`ghcr.io/bitwarden`, which reads the manifest built into it. What it writes, and what runs that,
+differ.
 
 #### A container per service
 
@@ -142,8 +149,7 @@ from `ghcr.io/bitwarden`. What it writes, and what runs that, differ.
 flowchart LR
     Admin[Customer's administrator]
     subgraph registry ["ghcr.io/bitwarden"]
-        InstallerImage[(Installer image)]
-        Manifest[(Signed release manifest, an OCI artifact)]
+        InstallerImage[("A release's installer image, with its manifest")]
         Images[(An image per service)]
     end
     Others[("Publishers' registries: database, broker and cache images")]
@@ -154,12 +160,11 @@ flowchart LR
         Backing[Database, broker and cache: bundled, or the customer's own]
     end
     Admin -- "1. Runs it with Docker, choosing products, database and broker" --> Installer
-    InstallerImage -- "2. Pulled by Docker" --> Installer
-    Manifest -- "3. Pulled, and its signature checked" --> Installer
-    Installer -- "4. Writes, each image pinned by digest" --> Compose
-    Compose -- "5. Docker Compose starts" --> Services
-    Images -- "6. Pulled by digest" --> Services
-    Others -. "7. Pulled when bundled" .-> Backing
+    InstallerImage -- "2. Pulled by Docker at the chosen release's tag" --> Installer
+    Installer -- "3. Writes, each image pinned by digest" --> Compose
+    Compose -- "4. Docker Compose starts" --> Services
+    Images -- "5. Pulled by digest" --> Services
+    Others -. "6. Pulled when bundled" .-> Backing
     Services --> Backing
 ```
 
@@ -173,8 +178,7 @@ flowchart LR
 flowchart LR
     Admin[Customer's administrator]
     subgraph registry ["ghcr.io/bitwarden"]
-        InstallerImage[(Installer image)]
-        Manifest[(Signed release manifest, an OCI artifact)]
+        InstallerImage[("A release's installer image, with its manifest")]
         Image[(The one-container image)]
     end
     Others[("Publishers' registries: database images")]
@@ -185,12 +189,11 @@ flowchart LR
         Database[Database: bundled, or the customer's own]
     end
     Admin -- "1. Runs it with Docker, choosing products and database" --> Installer
-    InstallerImage -- "2. Pulled by Docker" --> Installer
-    Manifest -- "3. Pulled, and its signature checked" --> Installer
-    Installer -- "4. Writes, the image pinned by digest" --> Compose
-    Compose -- "5. Docker Compose starts" --> One
-    Image -- "6. Pulled by digest" --> One
-    Others -. "7. Pulled when bundled" .-> Database
+    InstallerImage -- "2. Pulled by Docker at the chosen release's tag" --> Installer
+    Installer -- "3. Writes, the image pinned by digest" --> Compose
+    Compose -- "4. Docker Compose starts" --> One
+    Image -- "5. Pulled by digest" --> One
+    Others -. "6. Pulled when bundled" .-> Database
     One --> Database
 ```
 
@@ -204,8 +207,7 @@ flowchart LR
 flowchart LR
     Admin[Customer's administrator]
     subgraph registry ["ghcr.io/bitwarden"]
-        InstallerImage[(Installer image)]
-        Manifest[(Signed release manifest, an OCI artifact)]
+        InstallerImage[("A release's installer image, with its manifest")]
         Images[(An image per service)]
     end
     Chart[("charts.bitwarden.com: Bitwarden's Helm chart")]
@@ -219,13 +221,12 @@ flowchart LR
         Backing[Database, broker and cache: bundled, or the customer's own]
     end
     Admin -- "1. Runs it with Docker, choosing products, database and broker" --> Installer
-    InstallerImage -- "2. Pulled by Docker" --> Installer
-    Manifest -- "3. Pulled, and its signature checked" --> Installer
-    Installer -- "4. Writes, each image pinned by digest" --> Values
-    Values -- "5. Helm installs the chart with it" --> Pods
-    Chart -- "6. Pulled at the version the manifest names" --> Pods
-    Images -- "7. Pulled by digest" --> Pods
-    Others -. "8. Pulled when bundled" .-> Backing
+    InstallerImage -- "2. Pulled by Docker at the chosen release's tag" --> Installer
+    Installer -- "3. Writes, each image pinned by digest" --> Values
+    Values -- "4. Helm installs the chart with it" --> Pods
+    Chart -- "5. Pulled at the version the manifest names" --> Pods
+    Images -- "6. Pulled by digest" --> Pods
+    Others -. "7. Pulled when bundled" .-> Backing
     Pods --> Backing
 ```
 
@@ -259,18 +260,21 @@ flowchart LR
   documentation.
 - **One container:** add a single-process host to `Bitwarden.Server.Sdk.Service`, an in-process
   transport to `Bitwarden.Server.Sdk.MessageBroker`, and one in-process cache the services share.
-- **Products:** decide in an ADR how a product declares the services it needs, and how the installer
-  works out the services a choice of products requires.
-- **Backing services:** decide in an ADR which databases, brokers and caches each topology supports,
-  bundled and customer-supplied, and which combinations are tested end to end every release and
-  which are built and smoke-tested only.
-- **Releases:** decide in an ADR the release manifest's format, how it is signed, how often a
-  release is named, which releases receive patch releases and for how long, and the version skew a
-  service supports with the others in a release during an upgrade.
+- **Products:** each product names the service that is its front door, and each service declares the
+  services it depends on, generated from its code and checked in CI. The installer asks for products
+  first and follows those dependencies to the services to install.
+- **Backing services:** each service declares the database, broker and cache it needs, checked
+  against its code, so the installer writes only those and pins their images too. Which ones each
+  topology supports, bundled and customer-supplied, and which combinations are tested end to end
+  every release, are still to be set.
+- **Releases:** a release is named by year, month and patch, such as `2026.12.1`, and its installer
+  image's digest is what is signed. How it is signed is to be agreed with AppSec and Build and
+  Release Engineering. How often a release is named, which releases receive patch releases and for
+  how long, and the version skew a service supports during an upgrade are still to be set.
 - **ADR 0035:** amend its Versioning consequence so it no longer says self-hosted customers take the
   latest version of every service. The latest of every service is what cloud runs; self-hosted
   customers are supported on named releases.
-- **The installer:** decide in an ADR the installer, which replaces `bitwarden.sh`, Bitwarden Lite's
-  Compose file and the Helm chart's own settings, and how a customer moves from today's artifacts to
+- **The installer:** build the installer, which replaces `bitwarden.sh`, Bitwarden Lite's Compose
+  file and the Helm chart's own settings, and design how a customer moves from today's artifacts to
   it.
 - **Tests:** run the end-to-end tests against every topology for every release.
