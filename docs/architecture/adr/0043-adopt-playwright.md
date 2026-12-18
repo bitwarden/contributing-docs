@@ -5,7 +5,7 @@ date: 2026-11-24
 tags: [clients, tests]
 ---
 
-# 0043 - Adopt Playwright for clients end-to-end testing
+# 0043 - Playwright for client end-to-end tests
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

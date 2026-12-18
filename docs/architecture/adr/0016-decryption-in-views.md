@@ -5,7 +5,7 @@ date: 2022-11-28
 tags: [clients, typescript]
 ---
 
-# 0016 - Move Decryption and Encryption to Views
+# 0016 - Encryption and decryption in views
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

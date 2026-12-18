@@ -81,8 +81,20 @@ ADRs follow the [MADR](https://adr.github.io/madr/) structure: a context and pro
 considered options, and the decision outcome with its consequences. Start from the template below.
 
 Each ADR is a file named `NNNN-short-title.md` in `docs/architecture/adr/`, numbered with the next
-unused number. Refer to an ADR elsewhere by that number as ADR-NNNN, linking the file relatively so
-the reference survives a move of this section.
+unused number, where `short-title` is the ADR's title in kebab case (for example,
+`0044-self-hosted-deployment-topologies.md`). Refer to an ADR elsewhere by that number as ADR-NNNN,
+linking the file relatively so the reference survives a move of this section.
+
+### Titles
+
+Title an ADR with a short noun phrase naming its subject and the chosen option, such as
+"FusionCache" or "Angular Signals for component state":
+
+- Don't start with a verb such as "Adopt", "Use", "Move", or "Require". A title stays accurate after
+  the ADR is deprecated or superseded only if it doesn't read as an instruction.
+- Use sentence case, keeping the official capitalization of product names (TypeScript, pnpm, .NET).
+- Leave out platform prefixes such as "Clients:" or "Server:"; the `tags` field carries scope.
+- Keep the file name unchanged when retitling an ADR, since the file name is its URL.
 
 <details>
 <summary>ADR template</summary>
@@ -97,7 +109,7 @@ date: YYYY-MM-DD
 tags: [clients, mobile, server, sdk]
 ---
 
-# NNNN - Short imperative title
+# NNNN - Short noun-phrase title
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

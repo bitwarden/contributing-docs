@@ -5,7 +5,7 @@ date: 2022-07-15
 tags: [server]
 ---
 
-# 0008 - Server: Adopt CQS
+# 0008 - Command-query separation on the server
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

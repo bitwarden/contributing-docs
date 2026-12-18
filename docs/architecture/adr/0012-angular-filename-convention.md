@@ -6,7 +6,7 @@ date: 2022-08-23
 tags: [clients, angular]
 ---
 
-# 0012 - Angular Filename convention
+# 0012 - Angular filename convention
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

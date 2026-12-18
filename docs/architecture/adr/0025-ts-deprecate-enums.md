@@ -5,7 +5,7 @@ date: 2025-05-30
 tags: [clients, typescript]
 ---
 
-# 0025 - Deprecate TypeScript Enum Types
+# 0025 - Deprecation of TypeScript enums
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
