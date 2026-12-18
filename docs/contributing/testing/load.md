@@ -17,7 +17,7 @@ and how to add one.
 
 - Each test has a purpose from k6's
   [test types](https://grafana.com/docs/k6/latest/testing-guides/test-types/): smoke, average-load,
-  stress, soak, spike or breakpoint. A new test starts as a smoke test.
+  stress, soak, spike or breakpoint.
 - Checks validate status codes and returned data while the test runs. Thresholds set the pass or
   fail criteria, such as an error rate and a p95 latency limit.
 - Load is modeled as virtual users or as requests per second, whichever matches the traffic being
