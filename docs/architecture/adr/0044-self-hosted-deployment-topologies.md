@@ -117,13 +117,13 @@ The rules:
    - **Releases never change:** a published installer image, and the manifest in it, is never edited
      or replaced.
 5. **One installer per release.** Each release publishes its installer as an image in
-   `ghcr.io/bitwarden`, tagged with the release's version; the newest release is also tagged
-   `latest`, and an install records the release's version, never `latest`. An administrator chooses
-   a release by choosing which installer image to run with Docker; the installer asks no version
-   question. It reads the manifest it carries and the administrator's choices of products, then
-   topology, then backing services, works out the services those products need, and refuses a
-   combination the release doesn't support before anything runs. Then it writes what the chosen
-   topology runs, every image pinned to the digest the manifest names:
+   `ghcr.io/bitwarden`, tagged with the release's version; the release with the highest version is
+   also tagged `latest`, and an install records the release's version, never `latest`. An
+   administrator chooses a release by choosing which installer image to run with Docker; the
+   installer asks no version question. It reads the manifest it carries and the administrator's
+   choices of products, then topology, then backing services, works out the services those products
+   need, and refuses a combination the release doesn't support before anything runs. Then it writes
+   what the chosen topology runs, every image pinned to the digest the manifest names:
 
    | Topology                | The installer writes                                                                                                      | Which runs it  |
    | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------- |
@@ -270,9 +270,10 @@ flowchart LR
   customer-supplied, and which combinations are tested end to end every release, are still to be
   set.
 - **Releases:** a release is named by year, month and patch, such as `2026.12.1`, and its installer
-  image's digest is what is signed. How it is signed is to be agreed with AppSec and Build and
-  Release Engineering. How often a release is named, which releases receive patch releases and for
-  how long, and the version skew a service supports during an upgrade are still to be set.
+  image's digest is what is signed. How it is signed, and how an administrator checks that signature
+  before running it, are to be agreed with AppSec and Build and Release Engineering. How often a
+  release is named, which releases receive patch releases and for how long, and the version skew a
+  service supports during an upgrade are still to be set.
 - **ADR 0035:** amend its Versioning consequence so it no longer says self-hosted customers take the
   latest version of every service. The latest of every service is what cloud runs; self-hosted
   customers are supported on named releases.
