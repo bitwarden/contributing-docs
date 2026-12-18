@@ -45,12 +45,13 @@ clients at once. It was written to cover shared unlock, biometrics and passkeys.
 - The extension, shared and desktop suites build the client from the pull request's checkout. All
   suites log in to the deployed development vault, and the web suite tests the deployed web vault
   rather than the pull request's build.
-- The extension suite runs on Chromium and on Firefox. The Firefox run uses a copy of Playwright's
-  Firefox build with one check removed, so that a test can reach the extension's pages, and installs
-  the extension as a temporary add-on
+- The extension suite runs on Chromium and on Firefox, and the web suite runs on Chromium only. The
+  Firefox run uses a copy of Playwright's Firefox build with one check removed, so that a test can
+  reach the extension's pages, and installs the extension as a temporary add-on
   ([bitwarden/clients#25436](https://github.com/bitwarden/clients/pull/25436)).
-- A failing test keeps a trace, a screenshot and a video (`playwright.base.ts`). CI uploads them and
-  posts one comment on the pull request with each suite's result.
+- A failing test keeps a trace, a screenshot and a video
+  ([`playwright.base.ts`](https://github.com/bitwarden/clients/blob/main/e2e/playwright/playwright.base.ts)).
+  CI uploads them and posts one comment on the pull request with each suite's result.
 - 13 tests create their own users, organizations and items through the Seeder API and delete them
   when the test ends, using the scenes, plays and cleanup that
   [ADR-0040](./0040-seed-test-data-as-the-client.md) requires the Seeder API to keep. CI configures
@@ -175,7 +176,6 @@ and the SSH agent.
   ([bitwarden/clients#25436](https://github.com/bitwarden/clients/pull/25436)). That build is a
   patch Bitwarden maintains, not the Firefox users install, and it trails the stable release. Safari
   extension coverage still needs another framework.
-- The POC runs the web vault suite on Chromium only.
 
 ## Decision outcome
 
@@ -227,7 +227,6 @@ writing.
 
 - Tech leads and the architecture group publish a test organization plan that settles:
   - Who owns a team's tests.
-  - Where Edge and Safari extension coverage lives.
   - Naming, tags, and shared fixtures and page objects.
   - What runs on a pull request and what runs nightly, and who is told when it fails.
   - The order in which the overlapping Selenium WebDriver tests retire.
