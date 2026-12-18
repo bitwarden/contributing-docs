@@ -1,0 +1,25 @@
+# pnpm project settings. This repo is a single package, not a workspace.
+
+# Dependency install scripts are denied by default. Each entry must be explicit.
+allowBuilds:
+  # Postinstall only prints a funding banner.
+  core-js: false
+  # Optional macOS file watcher; ships a prebuilt binary, so no build is needed.
+  fsevents: false
+
+# Security overrides for transitive dependencies whose parents' ranges don't allow a patched
+# version. Each selector only matches the vulnerable versions and pins the lowest patched release.
+# Remove an entry once its parent's range includes the fix.
+overrides:
+  # Via mermaid 11 (^0.16.47). mermaid 12 itself depends on katex ^0.18.
+  "katex@<0.18.2": 0.18.2
+  # Via copy-webpack-plugin and css-minimizer-webpack-plugin (^6).
+  "serialize-javascript@<7.1.3": 7.1.3
+  # Via @docusaurus/plugin-sitemap (^7). 9.x keeps the CommonJS entry point.
+  "sitemap@<9.0.0": 9.0.0
+  # Via @docusaurus/core 3.x (^1). Docusaurus 4 moves to ^2.1.2.
+  "tinypool@<2.1.2": 2.1.2
+  # sockjs is loaded by webpack-dev-server only for its non-default SockJS server. Scoped to sockjs
+  # so other consumers (mermaid allows uuid 11 through 14) keep their current versions.
+  "sockjs>uuid": 11.1.1
+  "sockjs>websocket-driver": 0.8.3

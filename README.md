@@ -7,14 +7,30 @@ documentation is available at https://contributing.bitwarden.com/.
 
 ## Install
 
-```bash
-npm ci
-```
+This repository uses [pnpm](https://pnpm.io), pinned in `package.json` through the `packageManager`
+field. [Corepack](https://github.com/nodejs/corepack) activates that exact pnpm version and verifies
+its integrity hash. Corepack ships with Node.js up to v24; on Node.js 25 and later, install it first
+with `npm install -g corepack`.
+
+1. Enable Corepack and activate the pnpm version pinned in `package.json`:
+
+   ```bash
+   corepack enable
+   corepack prepare --activate
+   ```
+
+2. Install dependencies:
+
+   ```bash
+   pnpm install --frozen-lockfile
+   ```
+
+Dependency install scripts are blocked unless approved in `pnpm-workspace.yaml` under `allowBuilds`.
 
 ## Local development
 
 ```bash
-npm start
+pnpm start
 ```
 
 This command starts a local development server and opens up a browser window. Most changes are
@@ -22,26 +38,26 @@ reflected live without having to restart the server.
 
 ### SSL
 
-By default, `npm start` will attempt to start your local instance with SSL enabled using
+By default, `pnpm start` will attempt to start your local instance with SSL enabled using
 certificates referenced in your local dotfile (`.env`).
 
 - copy the provided `.env.example` to `.env` and update the values as needed
 - (requires [OpenSSL](https://www.openssl.org/)) Generate your self-signed certs with
-  `npm run setup:ssl` and follow the instructions.
+  `pnpm run setup:ssl` and follow the instructions.
   - Alternatively use [mkcert](https://github.com/FiloSottile/mkcert) to
     [generate and add certs to your trust store](https://docusaurus.io/docs/cli#enabling-https)
-- run `npm start`!
+- run `pnpm start`!
 
 If the script fails to find your `.env` or the required values within, docusaurus will start
 normally without SSL.
 
 If you need to explicitly develop without SSL, simply delete your `.env` file or use the command
-`npm start:insecure` instead.
+`pnpm run start:insecure` instead.
 
 ## Build
 
 ```bash
-npm run build
+pnpm run build
 ```
 
 This command generates static content into the `build` directory and can be served using any static

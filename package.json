@@ -12,6 +12,7 @@
     "url": "https://github.com/bitwarden/contributing-docs/issues"
   },
   "homepage": "https://bitwarden.com",
+  "packageManager": "pnpm@12.21.0+sha512.66fd8278ee28935ce951792d34367ff3af5c432a2756445823029533835b8da529bbe0be5130afd56ed0713fb8789e47bad82d93bd5ae2fe54b15562d6276ef0",
   "private": true,
   "scripts": {
     "docusaurus": "docusaurus",
@@ -34,10 +35,13 @@
   "dependencies": {
     "@docusaurus/core": "3.10.1",
     "@docusaurus/preset-classic": "3.10.1",
+    "@docusaurus/theme-common": "3.10.1",
     "@docusaurus/theme-mermaid": "3.10.1",
     "@mdx-js/react": "3.1.0",
     "@mermaid-js/layout-elk": "0.2.3",
     "docusaurus-lunr-search": "3.6.0",
+    "lunr": "2.3.9",
+    "mermaid": "11.17.2",
     "prism-react-renderer": "2.4.1",
     "react": "19.3.0",
     "react-dom": "19.3.0"
@@ -45,6 +49,7 @@
   "devDependencies": {
     "@docusaurus/module-type-aliases": "3.10.1",
     "@docusaurus/tsconfig": "3.10.1",
+    "@docusaurus/types": "3.10.1",
     "@types/react": "19.3.0",
     "cspell": "10.3.5",
     "husky": "9.1.7",
@@ -66,7 +71,7 @@
   },
   "engines": {
     "node": "~24.18.0",
-    "npm": "~12.0.1"
+    "pnpm": "12.21.0"
   },
   "lint-staged": {
     "*": "prettier --cache --write --ignore-unknown",
