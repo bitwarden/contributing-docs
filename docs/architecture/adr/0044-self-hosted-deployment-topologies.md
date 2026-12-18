@@ -107,11 +107,13 @@ The rules:
    version each, that passed the end-to-end tests together. Self-hosted customers are supported on
    released sets only.
    - **A release manifest:** each release's manifest is built into that release's installer image,
-     so what was tested together and the tool that installs it are one artifact, and signing that
-     image covers the manifest. It names every product, the services each needs, each service's
-     version and image digest, the Helm chart's version, the databases, brokers and caches the
-     release supports, and the topologies it supports. A copy published on its own can follow if
-     Helm users, scanners or update checks need one.
+     so what was tested together and the tool that installs it are one artifact. The installer image
+     is signed with Cosign keyless signing, as every Bitwarden image in `ghcr.io` is, so its
+     signature covers the manifest and, through the digests the manifest pins, every image it
+     installs. It names every product, the services each needs, each service's version and image
+     digest, the Helm chart's version, the databases, brokers and caches the release supports, and
+     the topologies it supports. A copy published on its own can follow if Helm users, scanners or
+     update checks need one.
    - **A patch release:** a fix to a released set is a new release, with its own manifest and
      installer, that changes only patch versions of services and passes the same tests.
    - **Releases never change:** a published installer image, and the manifest in it, is never edited
@@ -270,10 +272,11 @@ flowchart LR
   customer-supplied, and which combinations are tested end to end every release, are still to be
   set.
 - **Releases:** a release is named by year, month and patch, such as `2026.12.1`, and its installer
-  image's digest is what is signed. How it is signed, and how an administrator checks that signature
-  before running it, are to be agreed with AppSec and Build and Release Engineering. How often a
-  release is named, which releases receive patch releases and for how long, and the version skew a
-  service supports during an upgrade are still to be set.
+  image is published and signed beside the other self-hosted images, which Build and Release
+  Engineering owns. An administrator verifies it before running it as for any Bitwarden image, with
+  the [Cosign command in `bitwarden/self-host`](https://github.com/bitwarden/self-host#readme). How
+  often a release is named, which releases receive patch releases and for how long, and the version
+  skew a service supports during an upgrade are still to be set.
 - **ADR 0035:** amend its Versioning consequence so it no longer says self-hosted customers take the
   latest version of every service. The latest of every service is what cloud runs; self-hosted
   customers are supported on named releases.
