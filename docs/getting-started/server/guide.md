@@ -22,7 +22,8 @@ Before you start: make sure you’ve installed the recommended
 - Docker Desktop
 - Visual Studio 2022
 - Powershell
-- [.NET 10 SDK](https://dotnet.microsoft.com/download)
+- [.NET SDK](https://dotnet.microsoft.com/download) (preferably using
+  [dotnetup](https://devblogs.microsoft.com/dotnet/introducing-dotnetup/))
 - [Rust](https://www.rust-lang.org/tools/install) latest stable version - (preferably installed via
   [rustup](https://rustup.rs/))
 - Your preferred database management tool
