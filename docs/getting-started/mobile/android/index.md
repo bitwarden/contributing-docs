@@ -113,6 +113,30 @@ sidebar_position: 1
    $ echo $PATH
    ```
 
+<Bitwarden>
+
+### Dev keystore signing
+
+Bitwarden developers sign debug builds with shared dev keystores instead of the public debug
+keystores checked into the repo. The dev keystores are not committed.
+
+1. Log in to your company-issued Bitwarden account and open the `Android Dev Keystores` item in the
+   shared Development collection. Download the `dev.keystore` and `dev-bwa.keystore` attachments and
+   copy the password.
+2. Place both keystores in the `keystores/` directory of the `android` repo. They are gitignored.
+3. Add the password to `user.properties`:
+
+   ```properties
+   devKeystorePassword=<password>
+   ```
+
+4. Uninstall any existing `.dev` builds of the Password Manager and Authenticator. Android rejects
+   an update signed with a different certificate.
+
+Without `devKeystorePassword`, debug builds use the public debug keystores.
+
+</Bitwarden>
+
 ## Dependencies
 
 For Application, Development Environment, and CI/CD dependencies, refer to the
