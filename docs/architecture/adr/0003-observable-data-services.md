@@ -5,7 +5,7 @@ date: 2022-06-30
 tags: [clients, angular]
 ---
 
-# 0003 - Adopt Observable Data Services for Angular
+# 0003 - Observable data services for Angular
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

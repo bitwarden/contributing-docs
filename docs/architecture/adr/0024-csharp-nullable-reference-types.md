@@ -5,7 +5,7 @@ date: 2025-05-27
 tags: [server]
 ---
 
-# 0024 - Adopt .NET Nullable Reference Types
+# 0024 - .NET nullable reference types
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

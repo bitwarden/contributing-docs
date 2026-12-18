@@ -5,7 +5,7 @@ date: 2022-12-09
 tags: [browser, clients, typescript]
 ---
 
-# 0015 - Short Lived Browser Services
+# 0015 - Short-lived browser services
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

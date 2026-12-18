@@ -5,7 +5,7 @@ date: 2026-11-05
 tags: [server, server-sdk, sdk, tests]
 ---
 
-# 0041 - Require every service to provide seeding components
+# 0041 - Seeding components in every service
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

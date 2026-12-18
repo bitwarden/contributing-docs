@@ -5,7 +5,7 @@ date: 2024-07-22
 tags: [server]
 ---
 
-# 0022 - Authorization
+# 0022 - Resource-based authorization on the server
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

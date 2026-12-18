@@ -5,7 +5,7 @@ date: 2022-07-08
 tags: [clients, angular]
 ---
 
-# 0005 - Refactor Api Service
+# 0005 - Domain-scoped API services
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

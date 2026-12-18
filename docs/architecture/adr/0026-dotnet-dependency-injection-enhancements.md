@@ -5,7 +5,7 @@ date: 2025-05-30
 tags: [server]
 ---
 
-# 0026 - Adopt `TryAdd` Dependency Injection Overloads
+# 0026 - `TryAdd` dependency injection overloads
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

@@ -5,7 +5,7 @@ date: 2026-09-25
 tags: [ai]
 ---
 
-# 0038 - Adopt a placement taxonomy for AI components
+# 0038 - Placement taxonomy for AI components
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 

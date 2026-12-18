@@ -5,7 +5,7 @@ date: 2022-07-12
 tags: [browser, angular]
 ---
 
-# 0007 - Manifest V3 sync Observables
+# 0007 - Observable synchronization for Manifest V3
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
