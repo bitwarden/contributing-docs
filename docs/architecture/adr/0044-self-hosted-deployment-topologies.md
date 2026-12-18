@@ -107,22 +107,23 @@ The rules:
    version each, that passed the end-to-end tests together. Self-hosted customers are supported on
    released sets only.
    - **A release manifest:** each release's manifest is built into that release's installer image,
-     so what was tested together and the tool that installs it are one artifact, signed once. It
-     names every product, the services each needs, each service's version and image digest, the Helm
-     chart's version, the databases, brokers and caches the release supports, and the topologies it
-     supports. A copy published on its own can follow if Helm users, scanners or update checks need
-     one.
+     so what was tested together and the tool that installs it are one artifact, and signing that
+     image covers the manifest. It names every product, the services each needs, each service's
+     version and image digest, the Helm chart's version, the databases, brokers and caches the
+     release supports, and the topologies it supports. A copy published on its own can follow if
+     Helm users, scanners or update checks need one.
    - **A patch release:** a fix to a released set is a new release, with its own manifest and
      installer, that changes only patch versions of services and passes the same tests.
    - **Releases never change:** a published installer image, and the manifest in it, is never edited
      or replaced.
 5. **One installer per release.** Each release publishes its installer as an image in
-   `ghcr.io/bitwarden`, tagged with the release's version. An administrator chooses a release by
-   choosing which installer image to run with Docker; the installer asks no version question. It
-   reads the manifest it carries and the administrator's choices of products, topology and backing
-   services, works out the services those products need, and refuses a combination the release
-   doesn't support before anything runs. Then it writes what the chosen topology runs, every image
-   pinned to the digest the manifest names:
+   `ghcr.io/bitwarden`, tagged with the release's version; the newest release is also tagged
+   `latest`, and an install records the release's version, never `latest`. An administrator chooses
+   a release by choosing which installer image to run with Docker; the installer asks no version
+   question. It reads the manifest it carries and the administrator's choices of products, then
+   topology, then backing services, works out the services those products need, and refuses a
+   combination the release doesn't support before anything runs. Then it writes what the chosen
+   topology runs, every image pinned to the digest the manifest names:
 
    | Topology                | The installer writes                                                                                                      | Which runs it  |
    | ----------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------- |
@@ -263,10 +264,11 @@ flowchart LR
 - **Products:** each product names the service that is its front door, and each service declares the
   services it depends on, generated from its code and checked in CI. The installer asks for products
   first and follows those dependencies to the services to install.
-- **Backing services:** each service declares the database, broker and cache it needs, checked
-  against its code, so the installer writes only those and pins their images too. Which ones each
-  topology supports, bundled and customer-supplied, and which combinations are tested end to end
-  every release, are still to be set.
+- **Backing services:** each service is to declare the database, broker and cache it needs, checked
+  against its code, so the installer writes only those; the backing services' images are to be
+  pinned by digest as the release's own are. Which ones each topology supports, bundled and
+  customer-supplied, and which combinations are tested end to end every release, are still to be
+  set.
 - **Releases:** a release is named by year, month and patch, such as `2026.12.1`, and its installer
   image's digest is what is signed. How it is signed is to be agreed with AppSec and Build and
   Release Engineering. How often a release is named, which releases receive patch releases and for
