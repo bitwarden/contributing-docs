@@ -79,8 +79,8 @@ that was tested together.
 
 In short: every service is built once, and those builds are arranged into one of three topologies.
 Self-hosted customers are supported only on named releases, each a set of service versions tested
-together. Each release ships one signed installer, which installs that release in the topology the
-customer chooses.
+together. One unified installer, signed and versioned with each release, installs any choice of
+products in any of the three topologies.
 
 ### How services are built and arranged
 
@@ -127,16 +127,17 @@ customer chooses.
 
 ### How a customer installs
 
-5. **One installer per release.**
-   - **Choosing a release:** each release publishes its installer as an image in
-     `ghcr.io/bitwarden`, tagged with the release's version. An administrator chooses a release by
-     choosing which installer to run with Docker.
-   - **What the installer does:** it reads the administrator's choices of products, topology and
-     backing services, works out the services those products need, and refuses a combination the
-     release doesn't support before anything runs. Then it writes a Docker Compose file, or a Helm
-     values file for Kubernetes, with every image pinned to the digest the manifest names.
-   - **Upgrading:** an installer installs only its own release. Upgrading is running a newer
-     release's installer.
+5. **A unified installer.** One installer serves every product and every topology, in place of
+   today's script, Compose examples and Helm chart settings.
+   - **What it does:** it reads the administrator's choices of products, topology and backing
+     services, works out the services those products need, and refuses a combination the release
+     doesn't support before anything runs. Then it writes a Docker Compose file, or a Helm values
+     file for Kubernetes, with every image pinned to the digest the manifest names.
+   - **A version for each release:** each release publishes its version of the installer as an image
+     in `ghcr.io/bitwarden`, tagged with the release's version. An administrator chooses a release
+     by choosing which version of the installer to run with Docker.
+   - **Upgrading:** each version of the installer installs only its own release. Upgrading is
+     running a newer release's installer.
 6. **Backing services from a supported list.** The customer chooses each backing service the
    topology needs from the release's supported list, bundled with the install or their own.
 
