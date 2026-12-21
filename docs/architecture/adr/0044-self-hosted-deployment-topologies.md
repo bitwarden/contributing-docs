@@ -164,8 +164,6 @@ products in any of the three topologies.
 
 ### Plan
 
-#### Direction
-
 - **Topologies:** publish the supported topologies, and what each needs, in the self-hosting
   documentation.
 - **Single process:** add a single-process host to `Bitwarden.Server.Sdk.Service`, an in-process
@@ -185,10 +183,3 @@ products in any of the three topologies.
 - **The installer:** build the installer, which replaces `bitwarden.sh`, Bitwarden Lite's Compose
   file and the Helm chart's own settings.
 - **Tests:** run the end-to-end tests against every topology for every release.
-
-#### Still open
-
-- Which databases, brokers and caches each topology supports, bundled and customer-supplied, and
-  which combinations are tested end to end every release.
-- How often a release is named, and which releases receive patch releases and for how long.
-- The version skew a service supports with the others in a release during an upgrade.
