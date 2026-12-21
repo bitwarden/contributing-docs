@@ -5,7 +5,7 @@ date: 2026-12-07
 tags: [server, server-sdk]
 ---
 
-# 0044 - Self-hosted deployment topologies
+# 0044 - Self-hosted topologies on named, signed releases
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
