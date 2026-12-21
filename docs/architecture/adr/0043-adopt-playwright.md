@@ -45,8 +45,12 @@ clients at once. It was written to cover shared unlock, biometrics and passkeys.
 - The extension, shared and desktop suites build the client from the pull request's checkout. All
   suites log in to the deployed development vault, and the web suite tests the deployed web vault
   rather than the pull request's build.
+- The extension suite runs on Chromium and on Firefox, and the web suite runs on Chromium only. The
+  Firefox run uses a copy of Playwright's Firefox build with one check removed, so that a test can
+  reach the extension's pages, and installs the extension as a temporary add-on
+  ([bitwarden/clients#25436](https://github.com/bitwarden/clients/pull/25436)).
 - A failing test keeps a trace, a screenshot and a video
-  ([`playwright.base.ts`](https://github.com/bitwarden/clients/blob/main/e2e/playwright.base.ts)).
+  ([`playwright.base.ts`](https://github.com/bitwarden/clients/blob/main/e2e/playwright/playwright.base.ts)).
   CI uploads them and posts one comment on the pull request with each suite's result.
 - 13 tests create their own users, organizations and items through the Seeder API and delete them
   when the test ends, using the scenes, plays and cleanup that
@@ -166,10 +170,12 @@ and the SSH agent.
 - "Playwright doesn't work with the branded version of Safari since it relies on patches"
   ([Browsers](https://playwright.dev/docs/browsers)). Its Firefox and WebKit are patched builds, not
   builds published by the vendors.
-- Extension tests run in Chromium only
-  ([Chrome extensions](https://playwright.dev/docs/chrome-extensions)), so Firefox and Safari
-  extension coverage needs another framework.
-- The POC configures Chromium only, for the web vault as well as the extension.
+- Playwright has no supported way to load an extension outside Chromium
+  ([Chrome extensions](https://playwright.dev/docs/chrome-extensions)). The POC runs the extension
+  suite on Firefox by patching a copy of Playwright's Firefox build
+  ([bitwarden/clients#25436](https://github.com/bitwarden/clients/pull/25436)). That build is a
+  patch Bitwarden maintains, not the Firefox users install, and it trails the stable release. Safari
+  extension coverage still needs another framework.
 
 ## Decision outcome
 
@@ -179,8 +185,8 @@ nightly against the development environment.
 
 The rules:
 
-1. New end-to-end tests for the web vault, the Chromium browser extension and desktop `MUST` be
-   written in Playwright under `e2e/` in `bitwarden/clients`.
+1. New end-to-end tests for the web vault, the Chromium and Firefox browser extensions and desktop
+   `MUST` be written in Playwright under `e2e/` in `bitwarden/clients`.
 1. A Selenium WebDriver test `MUST NOT` be retired until a relevant test in the code repository
    covers the same behavior.
 1. Tests `SHOULD` locate elements by role, label or visible text. A test `SHOULD NOT` add a new
@@ -221,7 +227,6 @@ writing.
 
 - Tech leads and the architecture group publish a test organization plan that settles:
   - Who owns a team's tests.
-  - Where Firefox, Edge and Safari extension coverage lives.
   - Naming, tags, and shared fixtures and page objects.
   - What runs on a pull request and what runs nightly, and who is told when it fails.
   - The order in which the overlapping Selenium WebDriver tests retire.
