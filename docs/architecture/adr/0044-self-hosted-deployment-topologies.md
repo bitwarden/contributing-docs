@@ -112,8 +112,9 @@ The rules:
      signature covers the manifest and, through the digests the manifest pins, every image it
      installs. It names every product, the services each needs, each service's version and image
      digest, the Helm chart's version, the databases, brokers and caches the release supports, and
-     the topologies it supports. A copy published on its own can follow if Helm users, scanners or
-     update checks need one.
+     the topologies it supports. It names the registry its images were pinned in; an administrator
+     may install from a mirror of it, where the same digests pin the same images. A copy published
+     on its own can follow if Helm users, scanners or update checks need one.
    - **A patch release:** a fix to a released set is a new release, with its own manifest and
      installer, that changes only patch versions of services and passes the same tests.
    - **Releases never change:** a published installer image, and the manifest in it, is never edited
