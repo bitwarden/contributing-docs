@@ -32,7 +32,7 @@ customer decides when to upgrade. And all three package one product family's mon
 Bitwarden is moving to a [service-oriented architecture](./0035-service-oriented-architecture.md)
 (SOA) and to more than one product. A self-hosted customer will need to:
 
-- **Choose a topology:** a container per service, one container, or Kubernetes.
+- **Choose a topology:** a container per service, a single process, or Kubernetes.
 - **Choose products:** run only Password Manager, say, without every other product's services.
 - **Choose backing services:** use a supported database and, where the topology needs one, a
   supported message broker and cache, bundled or their own.
@@ -46,48 +46,52 @@ customers.
 
 - **Status quo:** each deployment keeps its own artifact, as today: it packages the services its own
   way, pins its own versions and has its own installer.
-- **One installer + multi-process only:** every self-hosted install runs a container per service on
-  Docker Compose, from one artifact; the smallest installs run the same topology on a small host,
-  and Kubernetes is left to customers.
-- **Multiple installers + single/multi-process:** each service can also run in one process with the
-  others, and each topology packages the services with its own installer and its own version pins.
-- **One installer + single/multi-process + latest versions:** each service can also run in one
-  process with the others; each service publishes new versions continuously, with semantic versions,
-  and declares which versions of the other services it was tested with; one installer resolves the
-  latest set those declarations allow, and nothing is released as a whole.
-- **One installer + single/multi-process + curated versions:** each service can also run in one
-  process with the others; each release names the services and versions tested together, and ships
-  one installer that turns that release and the customer's choices into what the chosen topology
-  runs.
+- **Compose only:** every self-hosted install runs a container per service on Docker Compose, from
+  one artifact; the smallest installs run the same topology on a small host, and Kubernetes is left
+  to customers.
+- **Installer per topology:** each service can also run in a single process with the others, and
+  each topology packages the services with its own installer and its own version pins.
+- **Latest versions:** each service can also run in a single process with the others; each service
+  publishes new versions continuously, with semantic versions, and declares which versions of the
+  other services it was tested with; one installer resolves the latest set those declarations allow,
+  and nothing is released as a whole.
+- **Curated releases:** each service can also run in a single process with the others; each release
+  names the services and versions tested together, and ships one installer that turns that release
+  and the customer's choices into what the chosen topology runs.
 
-|                                                    | Status quo                 | One installer + multi-process only      | Multiple installers + single/multi-process | One installer + single/multi-process + latest versions | One installer + single/multi-process + curated versions  |
-| -------------------------------------------------- | -------------------------- | --------------------------------------- | ------------------------------------------ | ------------------------------------------------------ | -------------------------------------------------------- |
-| A service's build runs alone or in one process     | ❌                         | ❌                                      | ✅                                         | ✅                                                     | ✅                                                       |
-| Services release independently                     | ❌                         | ❌                                      | ❌                                         | ✅                                                     | ✅ releases record their versions                        |
-| Customers choose a topology                        | ✅                         | ❌                                      | ✅                                         | ✅                                                     | ✅                                                       |
-| Customers choose products                          | ❌                         | ⚠️ by editing the artifact              | ⚠️ once per artifact                       | ✅                                                     | ✅                                                       |
-| Customers choose a database and broker             | ⚠️ differs by artifact     | ✅                                      | ⚠️ differs by artifact                     | ✅                                                     | ✅                                                       |
-| The installed set is named and was tested together | ⚠️ per artifact            | ⚠️ one artifact's pins                  | ⚠️ per artifact                            | ❌ each install a different set                        | ✅ a signed release                                      |
-| One set of install questions                       | ❌                         | ✅                                      | ❌                                         | ✅                                                     | ✅                                                       |
-| A small install's memory                           | ⚠️ one runtime per service | ❌ one runtime per service              | ✅ one runtime                             | ✅ one runtime                                         | ✅ one runtime                                           |
-| New things to build                                | ✅ none                    | ⚠️ moving Lite and Kubernetes customers | ⚠️ a single-process host                   | ❌ a single-process host, a resolver                   | ❌ a single-process host, the manifest and the installer |
+|                                                     | Status quo                 | Compose only                            | Installer per topology   | Latest versions                      | Curated releases                                         |
+| --------------------------------------------------- | -------------------------- | --------------------------------------- | ------------------------ | ------------------------------------ | -------------------------------------------------------- |
+| A service's build runs alone or in a single process | ❌                         | ❌                                      | ✅                       | ✅                                   | ✅                                                       |
+| Services release independently                      | ❌                         | ❌                                      | ❌                       | ✅                                   | ✅ releases record their versions                        |
+| Customers choose a topology                         | ✅                         | ❌                                      | ✅                       | ✅                                   | ✅                                                       |
+| Customers choose products                           | ❌                         | ⚠️ by editing the artifact              | ⚠️ once per artifact     | ✅                                   | ✅                                                       |
+| Customers choose a database and broker              | ⚠️ differs by artifact     | ✅                                      | ⚠️ differs by artifact   | ✅                                   | ✅                                                       |
+| The installed set is named and was tested together  | ⚠️ per artifact            | ⚠️ one artifact's pins                  | ⚠️ per artifact          | ❌ each install a different set      | ✅ a signed release                                      |
+| One set of install questions                        | ❌                         | ✅                                      | ❌                       | ✅                                   | ✅                                                       |
+| A small install's memory                            | ⚠️ one runtime per service | ❌ one runtime per service              | ✅ one runtime           | ✅ one runtime                       | ✅ one runtime                                           |
+| New things to build                                 | ✅ none                    | ⚠️ moving Lite and Kubernetes customers | ⚠️ a single-process host | ❌ a single-process host, a resolver | ❌ a single-process host, the manifest and the installer |
 
 ## Decision outcome
 
-Chosen option: **One installer + single/multi-process + curated versions**, because it is the only
-option in which a customer chooses their topology, products and backing services from one set of
-questions, and installs a set of services that was tested together.
+Chosen option: **Curated releases**, because it is the only option in which a customer chooses their
+topology, products and backing services from one set of questions, and installs a set of services
+that was tested together.
 
-The rules:
+In short: every service is built once, and those builds are arranged into one of three topologies.
+Self-hosted customers are supported only on named releases, each a set of service versions tested
+together. Each release ships one signed installer, which installs that release in the topology the
+customer chooses.
+
+### How services are built and arranged
 
 1. **One build per service.** Each service is built once, as one image and as one library. Every
    topology arranges those same builds; none has a fork of a service, and a topology is a packaging
    concern that service authors don't see.
-2. **Three topologies.** Bitwarden supports a container per service on Docker Compose, one container
-   for the smallest installs, and Kubernetes from a Helm chart. Each needs different backing
+2. **Three topologies.** Bitwarden supports a container per service on Docker Compose, a single
+   process for the smallest installs, and Kubernetes from a Helm chart. Each needs different backing
    services:
 
-   |                 | A container per service    | One container           | Kubernetes              |
+   |                 | A container per service    | Single process          | Kubernetes              |
    | --------------- | -------------------------- | ----------------------- | ----------------------- |
    | Database        | ✅ a supported database    | ✅ a supported database | ✅ a supported database |
    | Message broker  | ⚠️ a supported broker      | ✅ none: in process     | ⚠️ a supported broker   |
@@ -96,43 +100,43 @@ The rules:
    | Fault isolation | ✅ per service             | ❌ one process          | ✅ per pod              |
    | Scales out      | ❌ one host                | ❌ one host             | ✅                      |
 
-3. **One container, one process.** In the one-container topology every service runs in one process,
-   each with its own DI container, behind one web server that passes each request to the service it
-   is for. Each service is built and runs as it does on its own. Messages go between services in
-   process, each kept in the sending service's outbox until every receiver has handled it, so no
-   broker is shipped. The network cache is one in-process store every service shares, so an owning
-   service's invalidation reaches every reader.
+3. **A single process.** In the single-process topology every service runs in one process, in one
+   container, behind one web server that passes each request to the service it is for. Each service
+   runs as it does on its own. Messages between services stay in the process and the services share
+   one in-process cache, so no broker and no cache server are shipped.
+
+### How versions are managed
+
 4. **Named, tested releases.** Services publish new versions to `ghcr.io/bitwarden` continuously,
    with semantic versions. Bitwarden periodically names a release: one set of every service, at one
    version each, that passed the end-to-end tests together. Self-hosted customers are supported on
    released sets only.
-   - **A release manifest:** each release's manifest is built into that release's installer image,
-     so what was tested together and the tool that installs it are one artifact. The installer image
-     is signed with Cosign keyless signing, as every Bitwarden image in `ghcr.io` is, so its
-     signature covers the manifest and, through the digests the manifest pins, every image it
-     installs. It names every product, the services each needs, each service's version and image
-     digest, the Helm chart's version, the databases, brokers and caches the release supports, and
-     the topologies it supports. It names the registry its images were pinned in; an administrator
-     may install from a mirror of it, where the same digests pin the same images. A copy published
-     on its own can follow if Helm users, scanners or update checks need one.
-   - **A patch release:** a fix to a released set is a new release, with its own manifest and
+   - **What a release names:** its manifest names every product, the services each needs, each
+     service's version and image digest, the Helm chart's version, the databases, brokers and caches
+     it supports, the topologies it supports, and the registry its images were pinned in. The
+     manifest is built into the release's installer image.
+   - **How a release is verified:** the installer image is signed with Cosign keyless signing, as
+     every Bitwarden image in `ghcr.io` is. Its signature covers the manifest and, through the
+     digests the manifest pins, every image it installs.
+   - **Where its images come from:** the registry the manifest names, or a mirror of it, where the
+     same digests pin the same images.
+   - **Patch releases:** a fix to a released set is a new release, with its own manifest and
      installer, that changes only patch versions of services and passes the same tests.
    - **Releases never change:** a published installer image, and the manifest in it, is never edited
      or replaced.
-5. **One installer per release.** Each release publishes its installer as an image in
-   `ghcr.io/bitwarden`, tagged with the release's version; the release with the highest version is
-   also tagged `latest`, and an install records the release's version, never `latest`. An
-   administrator chooses a release by choosing which installer image to run with Docker; the
-   installer asks no version question. It reads the manifest it carries and the administrator's
-   choices of products, then topology, then backing services, works out the services those products
-   need, and refuses a combination the release doesn't support before anything runs. Then it writes
-   what the chosen topology runs, every image pinned to the digest the manifest names: a Docker
-   Compose file for a container per service or one container, and a Helm values file for Kubernetes.
 
-   An installer installs only its own release. Upgrading is running a newer release's installer,
-   which moves the install to that release. Every release ships an installer, even when the
-   installer's code hasn't changed, because a later release may write these files differently.
+### How a customer installs
 
+5. **One installer per release.**
+   - **Choosing a release:** each release publishes its installer as an image in
+     `ghcr.io/bitwarden`, tagged with the release's version. An administrator chooses a release by
+     choosing which installer to run with Docker.
+   - **What the installer does:** it reads the administrator's choices of products, topology and
+     backing services, works out the services those products need, and refuses a combination the
+     release doesn't support before anything runs. Then it writes a Docker Compose file, or a Helm
+     values file for Kubernetes, with every image pinned to the digest the manifest names.
+   - **Upgrading:** an installer installs only its own release. Upgrading is running a newer
+     release's installer.
 6. **Backing services from a supported list.** The customer chooses each backing service the
    topology needs from the release's supported list, bundled with the install or their own.
 
@@ -142,16 +146,16 @@ The rules:
 - A customer runs only the products they choose, on a database and broker they choose from a
   supported list.
 - What a customer runs is a named, tested, signed release.
-- The one-container topology needs no broker and no cache server, and about a quarter of the memory
+- The single-process topology needs no broker and no cache server, and about a quarter of the memory
   of a container per service.
 
 ### Negative consequences
 
-- The one-container topology is a host the SDK has to carry, and a failure in one service takes
+- The single-process topology is a host the SDK has to carry, and a failure in one service takes
   every service in it down.
-- In the one-container topology every service's secrets are in one process, so a flaw in one service
-  exposes all of them.
-- In the one-container topology every service shares one .NET version and one set of package
+- In the single-process topology every service's secrets are in one process, so a flaw in one
+  service exposes all of them.
+- In the single-process topology every service shares one .NET version and one set of package
   versions.
 - Topologies, products, databases and brokers multiply, so not every combination can be tested end
   to end every release.
@@ -159,28 +163,31 @@ The rules:
 
 ### Plan
 
+#### Direction
+
 - **Topologies:** publish the supported topologies, and what each needs, in the self-hosting
   documentation.
-- **One container:** add a single-process host to `Bitwarden.Server.Sdk.Service`, an in-process
+- **Single process:** add a single-process host to `Bitwarden.Server.Sdk.Service`, an in-process
   transport to `Bitwarden.Server.Sdk.MessageBroker`, and one in-process cache the services share.
 - **Products:** each product names the service that is its front door, and each service declares the
   services it depends on, generated from its code and checked in CI. The installer follows those
   dependencies from the chosen products to the services to install.
 - **Backing services:** each service is to declare the database, broker and cache it needs, checked
-  against its code, so the installer writes only those; the backing services' images are to be
-  pinned by digest as the release's own are. Which ones each topology supports, bundled and
-  customer-supplied, and which combinations are tested end to end every release, are still to be
-  set.
-- **Releases:** a release is named by year, month and patch, such as `2026.12.1`, and its installer
+  against its code, so the installer writes only those, with their images pinned by digest.
+- **Releases:** a release is named by year, month and patch, such as `2026.12.1`. Its installer
   image is published and signed beside the other self-hosted images, which Build and Release
-  Engineering owns. An administrator verifies it before running it as for any Bitwarden image, with
-  the [Cosign command in `bitwarden/self-host`](https://github.com/bitwarden/self-host#readme). How
-  often a release is named, which releases receive patch releases and for how long, and the version
-  skew a service supports during an upgrade are still to be set.
+  Engineering owns, and an administrator verifies it with the
+  [Cosign command in `bitwarden/self-host`](https://github.com/bitwarden/self-host#readme).
 - **ADR 0035:** amend its Versioning consequence so it no longer says self-hosted customers take the
   latest version of every service. The latest of every service is what cloud runs; self-hosted
   customers are supported on named releases.
 - **The installer:** build the installer, which replaces `bitwarden.sh`, Bitwarden Lite's Compose
-  file and the Helm chart's own settings, and design how a customer moves from today's artifacts to
-  it.
+  file and the Helm chart's own settings.
 - **Tests:** run the end-to-end tests against every topology for every release.
+
+#### Still open
+
+- Which databases, brokers and caches each topology supports, bundled and customer-supplied, and
+  which combinations are tested end to end every release.
+- How often a release is named, and which releases receive patch releases and for how long.
+- The version skew a service supports with the others in a release during an upgrade.
