@@ -87,7 +87,12 @@ customer chooses.
 1. **One build per service.** Each service is built once, as one image and as one library. Every
    topology arranges those same builds; none has a fork of a service, and a topology is a packaging
    concern that service authors don't see.
-2. **Three topologies.** Bitwarden supports a container per service on Docker Compose, a single
+2. **Support for a single-process topology.** Every service can also run in one process with the
+   others, in one container, behind one web server that passes each request to the service it is
+   for. Each service runs as it does on its own. Messages between services stay in the process and
+   the services share one in-process cache, so a single-process install needs no broker and no cache
+   server.
+3. **Three topologies.** Bitwarden supports a container per service on Docker Compose, a single
    process for the smallest installs, and Kubernetes from a Helm chart. Each needs different backing
    services:
 
@@ -99,11 +104,6 @@ customer chooses.
    | Memory          | ⚠️ one runtime per service | ✅ one runtime          | ⚠️ one runtime per pod  |
    | Fault isolation | ✅ per service             | ❌ one process          | ✅ per pod              |
    | Scales out      | ❌ one host                | ❌ one host             | ✅                      |
-
-3. **A single process.** In the single-process topology every service runs in one process, in one
-   container, behind one web server that passes each request to the service it is for. Each service
-   runs as it does on its own. Messages between services stay in the process and the services share
-   one in-process cache, so no broker and no cache server are shipped.
 
 ### How versions are managed
 
