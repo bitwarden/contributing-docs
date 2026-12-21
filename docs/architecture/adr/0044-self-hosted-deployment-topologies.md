@@ -128,8 +128,6 @@ The rules:
    need, and refuses a combination the release doesn't support before anything runs. Then it writes
    what the chosen topology runs, every image pinned to the digest the manifest names: a Docker
    Compose file for a container per service or one container, and a Helm values file for Kubernetes.
-   [Self-hosted installs](../server/self-hosted-installs.md) shows what each install pulls and
-   writes.
 
    An installer installs only its own release. Upgrading is running a newer release's installer,
    which moves the install to that release. Every release ships an installer, even when the
