@@ -10,5 +10,8 @@
         "repo": "bitwarden/ai-plugins"
       }
     }
+  },
+  "enabledPlugins": {
+    "bitwarden-writing-tools@bitwarden-marketplace": true
   }
 }
