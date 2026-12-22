@@ -26,6 +26,7 @@ with `npm install -g corepack`.
    ```
 
 Dependency install scripts are blocked unless approved in `pnpm-workspace.yaml` under `allowBuilds`.
+Only package versions published at least 7 days ago are installed (`minimumReleaseAge`).
 
 ## Local development
 
