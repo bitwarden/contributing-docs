@@ -23,6 +23,3 @@ overrides:
   # so other consumers (mermaid allows uuid 11 through 14) keep their current versions.
   "sockjs>uuid": 11.1.1
   "sockjs>websocket-driver": 0.8.3
-
-# Only install versions published at least 7 days ago.
-minimumReleaseAge: 10080
