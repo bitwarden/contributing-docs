@@ -204,7 +204,7 @@ A symmetric key envelope states which key seals it, what it is for, and which ke
 
 ```text
 SymmetricKeyEnvelope {
-    sealing_key_id: [125, 2, 123, 20, 227, 20, 251, 159, 37, 246, 23, 187, 191, 211, 233, 209],
+    sealing_key_id: KeyId(7d027b14e314fb9f25f617bbbfd3e9d1),
     object_namespace: SymmetricKeyEnvelope,
     content_namespace: SessionKey,
     content_encryption_algorithm: "XAES-256-GCM",
