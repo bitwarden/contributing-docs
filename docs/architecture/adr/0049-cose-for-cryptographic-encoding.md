@@ -9,7 +9,7 @@ tags: [clients, mobile, server, sdk]
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
-{/* cspell:ignore CBOR XAES */}
+{/* cspell:ignore CBOR XAES ciphertext */}
 
 ## Context and problem statement
 
@@ -151,3 +151,67 @@ Implemented:
 To do:
 
 - Migrate old keys and old data to the safe primitives and COSE encryption.
+
+## Metadata examples
+
+COSE objects describe themselves without being decrypted. The examples below are debug output from
+the SDK, which leaves out key material and ciphertext.
+
+A key states its ID and allowed operations:
+
+```text
+SymmetricKey::XAes256Gcm {
+    key_id: KeyId(d9e55501e05c6c7eea1eb16abc3f1540),
+    supported_operations: [
+        "Decrypt",
+        "Encrypt",
+        "WrapKey",
+        "UnwrapKey",
+    ],
+}
+```
+
+An `EncString` states its algorithm, the key that encrypted it, and the type of its content:
+
+```text
+EncString::CoseEncrypt0 {
+    algorithm: "XAES-256-GCM",
+    key_id: KeyId(d9e55501e05c6c7eea1eb16abc3f1540),
+    nonce: "9dfd07b18265bee5033b2badf61c283a85003f71f1dc835d",
+    content_type: Text(
+        "application/x.bitwarden.utf8-padded",
+    ),
+}
+```
+
+A password-protected key envelope states how the password is processed, what the envelope is for,
+and which key it contains:
+
+```text
+PasswordProtectedKeyEnvelope {
+    kdf: "Argon2id",
+    argon2_iterations: 3,
+    argon2_memory_kib: 65536,
+    argon2_parallelism: 4,
+    object_namespace: PasswordProtectedKeyEnvelope,
+    content_namespace: PinUnlock,
+    content_encryption_algorithm: "AES-256-GCM",
+    contained_key_id: KeyId(d9e55501e05c6c7eea1eb16abc3f1540),
+}
+```
+
+A symmetric key envelope states which key seals it, what it is for, and which key it contains:
+
+```text
+SymmetricKeyEnvelope {
+    sealing_key_id: [125, 2, 123, 20, 227, 20, 251, 159, 37, 246, 23, 187, 191, 211, 233, 209],
+    object_namespace: SymmetricKeyEnvelope,
+    content_namespace: SessionKey,
+    content_encryption_algorithm: "XAES-256-GCM",
+    contained_key_id: KeyId(d9e55501e05c6c7eea1eb16abc3f1540),
+}
+```
+
+The matching key IDs show that the key encrypted the `EncString` and is the one in both envelopes.
+The older formats print only their type: `SymmetricKey::Aes256CbcHmac` and
+`EncString::Aes256CbcHmacSha256`.
