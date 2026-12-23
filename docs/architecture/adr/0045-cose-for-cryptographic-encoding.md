@@ -1,11 +1,11 @@
 ---
-adr: "0049"
+adr: "0045"
 status: Proposed
 date: 2026-12-23
 tags: [clients, mobile, server, sdk]
 ---
 
-# 0049 - COSE for cryptographic encoding
+# 0045 - COSE for cryptographic encoding
 
 <AdrTable frontMatter={frontMatter}></AdrTable>
 
