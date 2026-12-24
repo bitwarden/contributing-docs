@@ -77,10 +77,10 @@ Chosen option: **Curated releases**, because it is the only option in which a cu
 topology, products and backing services from one set of questions, and installs a set of services
 that was tested together.
 
-In short: every service is built once, and those builds are arranged into one of three topologies.
-Self-hosted customers are supported only on named releases, each a set of service versions tested
-together. One unified installer, signed and versioned with each release, installs any choice of
-products in any of the three topologies.
+Every service is built once, and those builds are arranged into one of three topologies. Self-hosted
+customers are supported only on named releases, each a set of service versions tested together. One
+unified installer, signed and versioned with each release, installs any choice of products in any of
+the three topologies.
 
 ### How services are built and arranged
 
