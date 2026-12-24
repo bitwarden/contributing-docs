@@ -84,62 +84,66 @@ the three topologies.
 
 ### How services are built and arranged
 
-1. **One build per service.** Each service is built once, as one image and as one library. Every
-   topology arranges those same builds; none has a fork of a service, and a topology is a packaging
-   concern that service authors don't see.
-2. **Support for a single-process topology.** Every service can also run in one process with the
-   others, in one container, behind one web server that passes each request to the service it is
-   for. Each service runs as it does on its own. Messages between services stay in the process and
-   the services share one in-process cache, so a single-process install needs no broker and no cache
-   server.
-3. **Three topologies.** Bitwarden supports a container per service on Docker Compose, a single
-   process for the smallest installs, and Kubernetes from a Helm chart. Each needs different backing
-   services:
+**One build per service.** Each service is built once, as one image and as one library. Every
+topology arranges those same builds; none has a fork of a service, and a topology is a packaging
+concern that service authors don't see.
 
-   |                 | A container per service    | Single process          | Kubernetes              |
-   | --------------- | -------------------------- | ----------------------- | ----------------------- |
-   | Database        | ✅ a supported database    | ✅ a supported database | ✅ a supported database |
-   | Message broker  | ⚠️ a supported broker      | ✅ none: in process     | ⚠️ a supported broker   |
-   | Network cache   | ⚠️ a shared cache          | ✅ none: in process     | ⚠️ a shared cache       |
-   | Memory          | ⚠️ one runtime per service | ✅ one runtime          | ⚠️ one runtime per pod  |
-   | Fault isolation | ✅ per service             | ❌ one process          | ✅ per pod              |
-   | Scales out      | ❌ one host                | ❌ one host             | ✅                      |
+**Support for a single-process topology.** Every service can also run in one process with the
+others, in one container, behind one web server that passes each request to the service it is for.
+Each service runs as it does on its own. Messages between services stay in the process and the
+services share one in-process cache, so a single-process install needs no broker and no cache
+server.
+
+**Three topologies.** Bitwarden supports a container per service on Docker Compose, a single process
+for the smallest installs, and Kubernetes from a Helm chart. Each needs different backing services:
+
+|                 | A container per service    | Single process          | Kubernetes              |
+| --------------- | -------------------------- | ----------------------- | ----------------------- |
+| Database        | ✅ a supported database    | ✅ a supported database | ✅ a supported database |
+| Message broker  | ⚠️ a supported broker      | ✅ none: in process     | ⚠️ a supported broker   |
+| Network cache   | ⚠️ a shared cache          | ✅ none: in process     | ⚠️ a shared cache       |
+| Memory          | ⚠️ one runtime per service | ✅ one runtime          | ⚠️ one runtime per pod  |
+| Fault isolation | ✅ per service             | ❌ one process          | ✅ per pod              |
+| Scales out      | ❌ one host                | ❌ one host             | ✅                      |
 
 ### How versions are managed
 
-4. **Named, tested releases.** Services publish new versions to `ghcr.io/bitwarden` continuously,
-   with semantic versions. Bitwarden periodically names a release: one set of every service, at one
-   version each, that passed the end-to-end tests together. Self-hosted customers are supported on
-   released sets only.
-   - **What a release names:** its manifest names every product, the services each needs, each
-     service's version and image digest, the Helm chart's version, the databases, brokers and caches
-     the release supports, the topologies it supports, and the registry its images were pinned in.
-     The manifest is built into the release's installer image.
-   - **How a release is verified:** the installer image is signed with Cosign keyless signing, as
-     every Bitwarden image in `ghcr.io` is. Its signature covers the manifest and, through the
-     digests the manifest pins, every image it installs.
-   - **Where its images come from:** the registry the manifest names, or a mirror of it, where the
-     same digests pin the same images.
-   - **Patch releases:** a fix to a released set is a new release, with its own manifest and
-     installer, that changes only patch versions of services and passes the same tests.
-   - **Releases never change:** a published installer image, and the manifest in it, is never edited
-     or replaced.
+**Named, tested releases.** Services publish new versions to `ghcr.io/bitwarden` continuously, with
+semantic versions. Bitwarden periodically names a release: one set of every service, at one version
+each, that passed the end-to-end tests together. Self-hosted customers are supported on released
+sets only.
+
+- **What a release names:** its manifest names every product, the services each needs, each
+  service's version and image digest, the Helm chart's version, the databases, brokers and caches
+  the release supports, the topologies it supports, and the registry its images were pinned in. The
+  manifest is built into the release's installer image.
+- **How a release is verified:** the installer image is signed with Cosign keyless signing, as every
+  Bitwarden image in `ghcr.io` is. Its signature covers the manifest and, through the digests the
+  manifest pins, every image it installs.
+- **Where its images come from:** the registry the manifest names, or a mirror of it, where the same
+  digests pin the same images.
+- **Patch releases:** a fix to a released set is a new release, with its own manifest and installer,
+  that changes only patch versions of services and passes the same tests.
+- **Releases never change:** a published installer image, and the manifest in it, is never edited or
+  replaced.
 
 ### How a customer installs
 
-5. **A unified installer.** One installer serves every product and every topology, in place of
-   today's script, Compose examples and Helm chart settings.
-   - **What it does:** it reads the administrator's choices of products, topology and backing
-     services, works out the services those products need, and refuses a combination the release
-     doesn't support before anything runs. Then it writes a Docker Compose file, or a Helm values
-     file for Kubernetes, with every image pinned to the digest the manifest names.
-   - **A version for each release:** each release publishes its version of the installer as an image
-     in `ghcr.io/bitwarden`, tagged with the release's version. An administrator chooses a release
-     by choosing which version of the installer to run with Docker.
-   - **Upgrading:** each version of the installer installs only its own release. Upgrading is
-     running a newer release's installer.
-6. **Backing services from a supported list.** The customer chooses each backing service the
-   topology needs from the release's supported list, bundled with the install or their own.
+**A unified installer.** One installer serves every product and every topology, in place of today's
+script, Compose examples and Helm chart settings.
+
+- **What it does:** it reads the administrator's choices of products, topology and backing services,
+  works out the services those products need, and refuses a combination the release doesn't support
+  before anything runs. Then it writes a Docker Compose file, or a Helm values file for Kubernetes,
+  with every image pinned to the digest the manifest names.
+- **A version for each release:** each release publishes its version of the installer as an image in
+  `ghcr.io/bitwarden`, tagged with the release's version. An administrator chooses a release by
+  choosing which version of the installer to run with Docker.
+- **Upgrading:** each version of the installer installs only its own release. Upgrading is running a
+  newer release's installer.
+
+**Backing services from a supported list.** The customer chooses each backing service the topology
+needs from the release's supported list, bundled with the install or their own.
 
 ### Positive consequences
 
