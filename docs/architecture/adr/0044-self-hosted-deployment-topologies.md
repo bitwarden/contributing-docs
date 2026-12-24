@@ -168,8 +168,8 @@ products in any of the three topologies.
   documentation.
 - **Single process:** add a single-process host to `Bitwarden.Server.Sdk.Service`, an in-process
   transport to `Bitwarden.Server.Sdk.MessageBroker`, and one in-process cache the services share.
-- **Products:** each product names the service that is its front door, and each service declares the
-  services it depends on, generated from its code and checked in CI. The installer follows those
+- **Products:** each product names the service that is its entry point, and each service declares
+  the services it depends on, generated from its code and checked in CI. The installer follows those
   dependencies from the chosen products to the services to install.
 - **Backing services:** each service is to declare the database, broker and cache it needs, checked
   against its code, so the installer writes only those, with their images pinned by digest.
