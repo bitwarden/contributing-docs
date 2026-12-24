@@ -113,8 +113,8 @@ products in any of the three topologies.
    released sets only.
    - **What a release names:** its manifest names every product, the services each needs, each
      service's version and image digest, the Helm chart's version, the databases, brokers and caches
-     it supports, the topologies it supports, and the registry its images were pinned in. The
-     manifest is built into the release's installer image.
+     the release supports, the topologies it supports, and the registry its images were pinned in.
+     The manifest is built into the release's installer image.
    - **How a release is verified:** the installer image is signed with Cosign keyless signing, as
      every Bitwarden image in `ghcr.io` is. Its signature covers the manifest and, through the
      digests the manifest pins, every image it installs.
