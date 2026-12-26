@@ -23,12 +23,28 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          cache: "npm"
-          cache-dependency-path: "**/package-lock.json"
           node-version-file: ".nvmrc"
+
+      # pnpm is provisioned only through Corepack, which activates the version and sha512 integrity
+      # hash pinned in package.json's packageManager field. Must run after setup-node so its Node
+      # doesn't shadow the Corepack shims on PATH.
+      - name: Set up pnpm
+        run: |
+          corepack enable
+          corepack prepare --activate
+
+      - name: Get pnpm store path
+        id: pnpm-store
+        run: echo "path=$(pnpm store path --silent)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache pnpm store
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ steps.pnpm-store.outputs.path }}
+          key: ${{ runner.os }}-pnpm-store-${{ hashFiles('pnpm-lock.yaml') }}
 
       - name: Lint and spellcheck
         run: |
-          npm ci
-          npm run lint
-          npm run spellcheck
+          pnpm install --frozen-lockfile
+          pnpm run lint
+          pnpm run spellcheck

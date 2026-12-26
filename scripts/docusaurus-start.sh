@@ -7,4 +7,4 @@ set -o allexport
 source $ROOT_DIR/.env
 set +o allexport
 
-npm run docusaurus start
+pnpm run docusaurus start

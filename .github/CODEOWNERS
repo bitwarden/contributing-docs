@@ -9,7 +9,7 @@
 
 # Unowned files
 package.json
-package-lock.json
+pnpm-lock.yaml
 
 # Architecture department for architecture content
 docs/architecture @bitwarden/dept-architecture
