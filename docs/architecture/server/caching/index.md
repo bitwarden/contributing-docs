@@ -5,8 +5,8 @@
 Services in Bitwarden's
 [service-oriented architecture](../../adr/0035-service-oriented-architecture.md) read each other's
 data through APIs, and caching keeps that affordable. The server SDK provides it, and a developer
-declares what may be cached instead of writing caching code. No cached answer is ever older than the
-last committed change to the data it was read from.
+declares what may be cached instead of writing caching code. By default, a service cache never
+answers with data older than the last committed change to it.
 
 ## Notation
 
@@ -31,14 +31,14 @@ serving from a cache `MUST NOT` bypass authorization the owner would otherwise e
 
 There are two kinds of cache, and they have different needs.
 
-|                     | Private cache                                       | Service cache                                     |
-| ------------------- | --------------------------------------------------- | ------------------------------------------------- |
-| **Who writes it**   | The service that owns it                            | The service that owns the data                    |
-| **Who reads it**    | The same service                                    | Other services, through the owner's client        |
-| **What it holds**   | Whatever the service chooses                        | Resources exactly as the owner's API returns them |
-| **How fresh**       | As fresh as the service chooses                     | Never older than the last committed change        |
-| **Where it lives**  | In memory, Redis, or both                           | Redis, under the owner's key prefix               |
-| **How it is built** | [FusionCache](../../adr/0028-adopt-fusion-cache.md) | The server SDK, calling Redis directly            |
+|                     | Private cache                                       | Service cache                                          |
+| ------------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| **Who writes it**   | The service that owns it                            | The service that owns the data                         |
+| **Who reads it**    | The same service                                    | Other services, through the owner's client             |
+| **What it holds**   | Whatever the service chooses                        | Resources exactly as the owner's API returns them      |
+| **How fresh**       | As fresh as the service chooses                     | Never older than the last committed change, by default |
+| **Where it lives**  | In memory, Redis, or both                           | Redis, under the owner's key prefix                    |
+| **How it is built** | [FusionCache](../../adr/0028-adopt-fusion-cache.md) | The server SDK, calling Redis directly                 |
 
 A **private cache** is one a service keeps for its own use, such as a value that is expensive to
 compute. Only the service that writes it reads it, so the service decides what staleness it can
@@ -51,7 +51,7 @@ such as a person's role in an organization. A stale entry would grant access tha
 removed. A service cache therefore has needs a private cache does not:
 
 - Every reader sees only what the owner's API would return to it.
-- No reader ever sees data older than the last committed change.
+- By default, no reader sees data older than the last committed change.
 - The format of an entry is a contract between the owner and every reader.
 
 A service cache cannot use FusionCache. Keeping an entry fresh needs Redis to refuse a write that is
@@ -103,7 +103,7 @@ Services `MUST` follow these rules for service caches:
    and the owner of the data.
 4. A change to cached data `MUST` invalidate its entries before it commits. A change that cannot
    reach the cache is refused, unless the owner has declared that a stale copy of that data does no
-   harm.
+   harm. An owner `MUST NOT` make that declaration for data that grants or removes access.
 5. An entry `MUST NOT` hold anything the owner's API does not return, such as secrets the server
    keeps.
 6. Developers declare what may be cached. The server SDK reads, writes, and invalidates entries, and
