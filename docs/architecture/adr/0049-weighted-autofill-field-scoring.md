@@ -53,8 +53,9 @@ first field that matches each card keyword.
 We believe that these disagreements are behind many of the reports of the inline menu showing up
 where it shouldn't, or of the wrong field being filled. They are also why a fix often has to touch
 both paths, and each fix adds another exception to an ordered list of rules. When measured against a
-random sample of ordinary websites, the inline menu gives the right answer on 68.1% of fields (95%
-range: 63.8% to 73.4%).
+random sample of 120 ordinary websites, the inline menu gives the right answer on 68.1% of fields
+(95% range: 63.8% to 73.4%). This score is the average of four website popularity bands, each
+counted equally.
 
 ## Considered options
 
@@ -127,6 +128,9 @@ feature flags in [`server`](https://github.com/bitwarden/server/tree/poc/cg/fiel
 scored it and the current heuristics on the same labelled pages. On a random sample of ordinary
 websites, the share of fields where the inline menu gives the right answer rose from 67.8% to 94.3%,
 an improvement of 39%.
+
+The 67.8% differs from the 68.1% in the problem statement because it is a plain count of the fields
+on 77 of those 120 websites, the ones we used during development.
 
 The improvement is the relative change of the percentage:
 
